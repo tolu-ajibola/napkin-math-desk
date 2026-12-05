@@ -96,7 +96,7 @@ function sectionFlow(key) {
 const KEYS = Object.keys(FLOWS);
 const hero = { key: "napkin", auto: !REDUCE, timer: null, paused: false };
 const CYCLE = 4600;
-$("#flow-tabs").innerHTML = KEYS.map((k) => `<button type="button" role="tab" data-k="${k}" aria-selected="false"><span class="dot"></span>${esc(FLOWS[k].tab)}<span class="bar"></span></button>`).join("");
+$("#flow-tabs").innerHTML = KEYS.map((k) => `<button type="button" role="tab" data-k="${k}" aria-selected="false">${esc(FLOWS[k].tab)}<span class="tick" title="You've run this one">✓</span><span class="bar"></span></button>`).join("");
 $("#flow-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; hero.auto = false; $("#hero-flow").classList.remove("auto"); showHero(b.dataset.k, true); });
 $("#hero-flow").addEventListener("mouseenter", () => { hero.paused = true; clearTimeout(hero.timer); });
 $("#hero-flow").addEventListener("mouseleave", () => { hero.paused = false; if (hero.auto) hero.timer = setTimeout(nextHero, 1500); });
@@ -232,16 +232,22 @@ async function runNapkin() {
     const fish = $("#fish"); fish.classList.add("puffed"); fish.innerHTML = "&gt;&lt;(((((º&gt;"; setTimeout(() => { fish.classList.remove("puffed"); fish.innerHTML = "&gt;&lt;(((º&gt;"; }, 900);
     const d = $("#napkin-draft");
     if (d) d.addEventListener("click", async () => {
-      d.disabled = true;
-      $("#napkin-draft-out").innerHTML = `<p class="note">Writing and checking…</p>`;
-      try { $("#napkin-draft-out").innerHTML = draftHtml(await api("/api/draft", { kind: "napkin", text })); prog.drafted = true; update(); }
-      catch (e) { $("#napkin-draft-out").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-      d.disabled = false;
+      if (await drafting(d, $("#napkin-draft-out"), () => api("/api/draft", { kind: "napkin", text }))) { prog.drafted = true; update(); }
     });
     prog.napkin = true;
   } catch (e) { $("#napkin-err").textContent = e.message; }
   b.disabled = false; b.textContent = "Do the napkin math";
   update();
+}
+
+/* drafts: the button says what's happening while Claude writes and code checks */
+const draftingNote = () => `<p class="note drafting">${S && S.claude ? "Claude is drafting it. Code checks every number before you see it" : "Drafting it from the facts. Code checks every number"}<span class="dots"></span></p>`;
+async function drafting(b, out, fn) {
+  const label = b.textContent;
+  b.disabled = true; b.textContent = "Drafting…"; out.innerHTML = draftingNote();
+  try { out.innerHTML = draftHtml(await fn()); return true; }
+  catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; return false; }
+  finally { b.disabled = false; b.textContent = label; }
 }
 
 function draftHtml(r) {
@@ -319,12 +325,8 @@ function renderResearch(live) {
   });
   if (!seenEvidence) { const first = $("#out1 details summary"); if (first) first.classList.add("hint"); }
   $$(".draft-btn").forEach((b) => b.addEventListener("click", async () => {
-    b.disabled = true;
-    const el = $(`#draft-${b.dataset.i}`);
-    el.innerHTML = `<p class="note">Writing and checking…</p>`;
-    try { el.innerHTML = draftHtml(await api("/api/draft", { kind: "outbound", id: b.dataset.id })); prog.drafted = true; }
-    catch (e) { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-    b.disabled = false; update();
+    if (await drafting(b, $(`#draft-${b.dataset.i}`), () => api("/api/draft", { kind: "outbound", id: b.dataset.id }))) prog.drafted = true;
+    update();
   }));
 }
 
@@ -346,11 +348,8 @@ function renderInbound() {
     <p class="note">The projection lets week-one growth compound, halving about every week, capped at 25x.</p><p class="note">A personal email address doesn't hide a fast-growing team: the anonymous Proton sign-up still reaches a deployed engineer.</p></div>`;
   $("#out2").hidden = false;
   $$(".in-draft").forEach((b) => b.addEventListener("click", async () => {
-    const row = $(`#in-${b.dataset.id}`); row.hidden = false; row.firstElementChild.innerHTML = `<p class="note">Writing and checking…</p>`;
-    b.disabled = true;
-    try { row.firstElementChild.innerHTML = draftHtml(await api("/api/draft", { kind: "inbound", id: b.dataset.id })); }
-    catch (e) { row.firstElementChild.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-    b.disabled = false;
+    const row = $(`#in-${b.dataset.id}`); row.hidden = false;
+    await drafting(b, row.firstElementChild, () => api("/api/draft", { kind: "inbound", id: b.dataset.id }));
   }));
 }
 
@@ -379,10 +378,7 @@ function renderExpansion() {
       <div id="comp"></div></div></div>`;
   $("#out3").hidden = false;
   $$(".ex-draft").forEach((b) => b.addEventListener("click", async () => {
-    b.disabled = true;
-    try { $(`#ex-${b.dataset.id}`).innerHTML = draftHtml(await api("/api/draft", { kind: "expansion", id: b.dataset.id })); }
-    catch (e) { $(`#ex-${b.dataset.id}`).innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-    b.disabled = false;
+    await drafting(b, $(`#ex-${b.dataset.id}`), () => api("/api/draft", { kind: "expansion", id: b.dataset.id }));
   }));
   $("#desk-acct").addEventListener("change", (e) => { desk.account = e.target.value; desk.commit = null; runDesk(); });
   let t = null;

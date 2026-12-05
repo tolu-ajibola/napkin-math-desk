@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -37,12 +37,12 @@
 
   <section class="card napkin" id="napkin">
     <div class="head">
-      <div><h2 class="mono">00 / the napkin</h2><p class="lede"><b>Scenario:</b> a prospect describes their search setup in the contact form. You're the prospect: pick an example or write your own.</p>
-        <details class="what-is"><summary>What's napkin math?</summary><p class="note">A quick estimate from a few known numbers: rough, but close enough to decide. Here, what a workload would cost each month on a database that bills by usage.</p></details></div>
+      <div><h2 class="mono">00 / the napkin</h2><p class="lede"><b>Scenario:</b> a prospect describes their search setup in the contact form. You're the prospect: pick an example or write your own.</p></div>
       <span class="fish mono" id="fish" aria-hidden="true">&gt;&lt;(((º&gt;</span>
       <button class="btn go" id="run-napkin" type="submit" form="napkin-form">Do the napkin math</button>
     </div>
     <div class="napkin-input">
+    <details class="what-is"><summary>What's napkin math?</summary><p class="note">A quick estimate from a few known numbers: rough, but close enough to decide. Here, what a workload would cost each month on a database that bills by usage.</p></details>
     <div class="presets" id="presets"></div>
     <form id="napkin-form">
       <textarea id="napkin-text" rows="3" aria-label="Workload description">40M support tickets, 1536-dim embeddings, split across 3000 customer namespaces, 2000 queries per second, rewritten monthly</textarea>
