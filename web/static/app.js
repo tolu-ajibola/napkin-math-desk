@@ -13,6 +13,7 @@ const FEATURE = { sso: "SSO", baa: "HIPAA BAA", audit_logs: "audit logs", ip_all
 const DECISION = { pursue: "good", "technical note": "warn", nurture: "", hold: "bad" };
 const TIER = { rocket: "hot", growing: "warn", hobby: "" };
 
+let seenEvidence = false;
 let S = null, research = null, desk = { account: "halden", commit: null }, compPlan = "commits";
 const prog = { napkin: false, researched: false, drafted: false, inbound: false, expansion: false, desk: false, comp: false, evals: false };
 
@@ -132,11 +133,11 @@ $$(".card > .head").forEach((head) => {
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "collapse"; btn.textContent = "▾";
   btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Collapse this section");
+  btn.disabled = true; btn.title = "Run this section first";
   btn.addEventListener("click", () => setCollapsed(card, !card.classList.contains("collapsed")));
-  const action = head.querySelector(":scope > .btn, :scope > .fish");
   const wrap = document.createElement("div");
   wrap.className = "head-actions";
-  if (action) wrap.appendChild(action);
+  head.querySelectorAll(":scope > .fish, :scope > .btn").forEach((el) => wrap.appendChild(el));
   wrap.appendChild(btn);
   head.appendChild(wrap);
 });
@@ -146,7 +147,10 @@ function setCollapsed(card, shut) {
   btn.setAttribute("aria-expanded", String(!shut));
   btn.setAttribute("aria-label", shut ? "Expand this section" : "Collapse this section");
 }
-function opened(sel) { const card = $(sel).closest(".card"); card.classList.remove("no-output"); setCollapsed(card, false); }
+function opened(sel) {
+  const card = $(sel).closest(".card"); card.classList.remove("no-output"); setCollapsed(card, false);
+  const btn = $(".collapse", card); btn.disabled = false; btn.title = "";
+}
 
 /* ---------- 00 napkin ---------- */
 const PRESETS = [
@@ -230,7 +234,7 @@ async function runNapkin() {
     if (d) d.addEventListener("click", async () => {
       d.disabled = true;
       $("#napkin-draft-out").innerHTML = `<p class="note">Writing and checking…</p>`;
-      try { $("#napkin-draft-out").innerHTML = draftHtml(await api("/api/draft", { kind: "napkin", text })); }
+      try { $("#napkin-draft-out").innerHTML = draftHtml(await api("/api/draft", { kind: "napkin", text })); prog.drafted = true; update(); }
       catch (e) { $("#napkin-draft-out").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
       d.disabled = false;
     });
@@ -309,7 +313,11 @@ function renderResearch(live) {
     <div class="tbl"><table><thead><tr><th>Prospect</th><th>Confidence</th><th>Estimate</th><th>Decision</th><th class="hide-narrow">Owner and due</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Code decides the route from the estimate and the evidence; the agent only reads and proposes. Every quote is checked against its source before it counts.</p></div>`;
   $("#out1").hidden = false;
-  $$("#out1 details").forEach((d) => { if (keep.has(d.dataset.k)) d.open = true; });
+  $$("#out1 details").forEach((d) => {
+    if (keep.has(d.dataset.k)) d.open = true;
+    d.addEventListener("toggle", () => { if (d.open) { seenEvidence = true; $$("#out1 .hint").forEach((x) => x.classList.remove("hint")); } update(); });
+  });
+  if (!seenEvidence) { const first = $("#out1 details summary"); if (first) first.classList.add("hint"); }
   $$(".draft-btn").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
     const el = $(`#draft-${b.dataset.i}`);
@@ -432,7 +440,10 @@ async function runEvals() {
 function nextTarget() {
   if (!prog.napkin) return ["Do the napkin math", $("#run-napkin")];
   if (!prog.researched) return ["Run the research agent", $("#run-research")];
-  if (!prog.drafted) return ["Open a prospect and draft the email", $(".draft-btn") || $("#out1 details summary")];
+  if (!prog.drafted) {
+    const open = $("#out1 details[open] .draft-btn");
+    return open ? ["Draft the email", open] : ["Open a prospect's evidence, then draft its email", $("#out1 details summary")];
+  }
   if (!prog.inbound) return ["Read the sign-ups", $("#run-inbound")];
   if (!prog.expansion) return ["Check the accounts", $("#run-expansion")];
   if (!prog.desk) return ["Move the commit slider", $("#desk-commit")];

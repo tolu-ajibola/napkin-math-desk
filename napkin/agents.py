@@ -50,7 +50,9 @@ RESEARCH_TOOLS = [
     {"name": "submit_findings", "description": "Submit the findings. Every stated value needs the source_id and the exact quote.",
      "input_schema": {"type": "object", "properties": {
          "assumptions": {"type": "object", "description": "Field -> {value, source: stated|inferred, source_id, quote}. "
-                                                          "Fields: docs, dims, namespaces, qps, rewrite_per_month, precision, features."},
+                                                          "Fields: docs, dims, namespaces, qps, rewrite_per_month (full rewrites per month: monthly = 1, "
+                                                          "daily = 30), precision, features (a list of ids: sso, baa, audit_logs, "
+                                                          "ip_allowlist, cmek, private_networking, byoc, single_tenancy, sla, support_24x7)."},
          "summary": {"type": "string", "description": "One line: what they build and why search matters to them."}},
          "required": ["assumptions", "summary"]}},
 ]
@@ -76,7 +78,11 @@ def check_findings(findings, p):
         if not isinstance(v, dict):
             continue
         if v.get("source") != "stated":
-            clean[k] = {**v, "source": "inferred"}
+            one = extract.check({k: v}, "") if k in extract.BOUNDS else []
+            if one:
+                problems.extend(one)
+            else:
+                clean[k] = {**v, "source": "inferred"}
             continue
         sid, quote = v.get("source_id"), (v.get("quote") or "").strip()
         parts = [x.strip() for x in quote.split(";")] if k == "features" else [quote]

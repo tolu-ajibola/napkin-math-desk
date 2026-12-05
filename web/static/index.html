@@ -40,12 +40,13 @@
       <div><h2 class="mono">00 / the napkin</h2><p class="lede"><b>Scenario:</b> a prospect describes their search setup in the contact form. You're the prospect: pick an example or write your own.</p>
         <details class="what-is"><summary>What's napkin math?</summary><p class="note">A quick estimate from a few known numbers: rough, but close enough to decide. Here, what a workload would cost each month on a database that bills by usage.</p></details></div>
       <span class="fish mono" id="fish" aria-hidden="true">&gt;&lt;(((º&gt;</span>
+      <button class="btn go" id="run-napkin" type="submit" form="napkin-form">Do the napkin math</button>
     </div>
     <div class="napkin-input">
     <div class="presets" id="presets"></div>
     <form id="napkin-form">
       <textarea id="napkin-text" rows="3" aria-label="Workload description">40M support tickets, 1536-dim embeddings, split across 3000 customer namespaces, 2000 queries per second, rewritten monthly</textarea>
-      <div class="row"><button class="btn go" id="run-napkin">Do the napkin math</button><span class="err" id="napkin-err"></span></div>
+      <span class="err" id="napkin-err"></span>
     </form>
     </div>
     <div id="napkin-out" hidden></div>
@@ -85,7 +86,7 @@
     <h2 class="mono">what this is, in the repo</h2>
     <div class="facts">
       <div><b>9</b><span>published pricing rules, each quoted in the code</span></div>
-      <div><b id="f-tests">62</b><span>tests, run in CI on every push</span></div>
+      <div><b id="f-tests">64</b><span>tests, run in CI on every push</span></div>
       <div><b>10</b><span>end-to-end evals, offline and against Claude</span></div>
       <div><b>3</b><span>agents writing into one set of routing rules</span></div>
     </div>

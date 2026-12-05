@@ -32,6 +32,35 @@ FEATURE_WORDS = {
 }
 
 
+# What a sane value can be, whatever its source. Anything outside is dropped and the default used.
+BOUNDS = {"docs": (1, 1e12), "dims": (8, 16384), "namespaces": (1, 1e8), "qps": (0, 1e6),
+          "rewrite_per_month": (0, 744), "batch_kb": (1, 1e6), "attr_bytes": (0, 1e7)}
+FREQ = {"hourly": 720, "daily": 30, "nightly": 30, "every day": 30, "weekly": 4.3, "every week": 4.3,
+        "monthly": 1, "every month": 1, "quarterly": 1 / 3, "yearly": 1 / 12, "annually": 1 / 12}
+FIELDS = set(DEFAULTS) | {"features"}
+
+
+def feature_ids(val):
+    """Feature ids from ids or plain labels ('customer-managed keys' -> cmek)."""
+    out = []
+    for f in (val if isinstance(val, list) else [val]):
+        f = str(f).strip()
+        key = f if f in FEATURE_LABELS else next((k for k, pats in FEATURE_WORDS.items() if any(re.search(p, f, re.I) for p in pats)), None)
+        if key and key not in out:
+            out.append(key)
+    return out
+
+
+def rewrite_candidates(quote):
+    """Rewrites a month a quote could mean: 'refreshed daily' -> 30, '3 times a week' -> 12.9."""
+    q = quote.lower()
+    out = {f for w, f in FREQ.items() if w in q}
+    for m in re.finditer(r"(\d+(?:\.\d+)?|once|twice)\s*(?:times?\s*)?(?:a|per|each|every)\s*(day|week|month)", q):
+        n = {"once": 1, "twice": 2}.get(m.group(1)) or float(m.group(1))
+        out.add(n * {"day": 30, "week": 4.3, "month": 1}[m.group(2)])
+    return out
+
+
 def number_candidates(quote):
     """Every value a quote could mean: '40M' -> 40,000,000; '2,000' -> 2000."""
     out = set()
@@ -122,6 +151,16 @@ def check(a, text):
     problems = []
     low = text.lower()
     for k, v in a.items():
+        lo_hi = BOUNDS.get(k)
+        if lo_hi:
+            try:
+                x = float(v.get("value"))
+                if not lo_hi[0] <= x <= lo_hi[1]:
+                    problems.append(f"{k}: {v.get('value')} is outside what's plausible")
+                    continue
+            except (TypeError, ValueError):
+                problems.append(f"{k}: {v.get('value')!r} is not a number")
+                continue
         if v.get("source") != "stated":
             continue
         quote = (v.get("quote") or "").strip()
@@ -137,6 +176,11 @@ def check(a, text):
             scale = [1, 1 / 60, 1 / 3600, 1 / 86400]
             if not any(abs(c * s - float(v["value"])) < max(0.01, 0.01 * float(v["value"])) for c in cands for s in scale):
                 problems.append(f"qps: {v['value']} is not what the quote says")
+        if k == "rewrite_per_month":
+            if not any(abs(c - float(v["value"])) <= 0.05 * c for c in rewrite_candidates(quote)):
+                problems.append(f"rewrite_per_month: {v['value']} is not what the quote says")
+        if k == "precision" and v["value"] == "f16" and not re.search(r"f16|fp16|half|float16", quote, re.I):
+            problems.append("precision: the quote doesn't say f16")
     return problems
 
 
@@ -205,14 +249,18 @@ def error_text(e):
 def _clean_types(a):
     out = {}
     for k, v in a.items():
-        val = v["value"]
+        if k not in FIELDS or not isinstance(v, dict):
+            continue
+        val = v.get("value")
         try:
             if k in ("docs", "qps", "rewrite_per_month", "batch_kb"):
+                val = float(str(val).replace(",", ""))
+            elif k == "attr_bytes":
                 val = float(str(val).replace(",", ""))
             elif k in ("dims", "namespaces"):
                 val = int(float(str(val).replace(",", "")))
             elif k == "features":
-                val = [f for f in (val if isinstance(val, list) else [val]) if f in FEATURE_LABELS]
+                val = feature_ids(val)
             elif k == "precision":
                 val = "f16" if "16" in str(val) else "f32"
         except (TypeError, ValueError):

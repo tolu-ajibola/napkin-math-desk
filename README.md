@@ -34,7 +34,7 @@ The rules live in [docs/playbook.md](docs/playbook.md).
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-pytest                     # 62 tests
+pytest                     # 64 tests
 python -m evals.run        # 10 end-to-end evals, offline (--live for Claude)
 python -m web.server       # http://localhost:8080
 ```
@@ -43,7 +43,7 @@ Set `ANTHROPIC_API_KEY` for Claude to do the reading, researching and writing. W
 
 ## Proof
 
-- **62 tests**, including one per pricing rule, a check against the public calculator (1M queries on a small namespace: $1.28 queried, versus the page's $1.31 including data returned), the evidence and draft checkers, routing, SLAs, the deal desk and comp.
+- **64 tests**, including one per pricing rule, a check against the public calculator (1M queries on a small namespace: $1.28 queried, versus the page's $1.31 including data returned), the evidence and draft checkers, routing, SLAs, the deal desk and comp.
 - **10 evals** ([evals/cases.toml](evals/cases.toml)): confident estimates, refusals, prompt injection in the workload text and in a prospect's web page, citations, enterprise plan detection, inbound tiering, expansion signals.
 - CI runs both on every push.
 

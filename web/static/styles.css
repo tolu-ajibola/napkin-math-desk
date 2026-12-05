@@ -200,7 +200,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .flow.mini { margin: 14px 0 4px; max-width: none; }
 .flow.mini .stage { padding: 8px 10px; }
 .flow.mini .stage .what { font-size: 14px; }
-.card.no-output .collapse { display: none; }
 .lede b { color: var(--ink); font-weight: 600; }
 .what-is { margin-top: 6px; }
 .what-is summary { cursor: pointer; color: var(--blue); font-size: 14.5px; }
@@ -214,3 +213,18 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .mail-body { white-space: pre-line; }
 /* the text box is as wide as the row of examples above it, never wider than the card */
 .napkin-input { width: fit-content; max-width: 100%; }
+
+/* toggles read as links: underlined, with an arrow that turns when open */
+details > summary { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; display: inline-flex; align-items: center; gap: 6px; }
+details > summary::before { content: "\25B8"; display: inline-block; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+details > summary:hover { text-decoration-thickness: 2px; }
+/* until the first prospect is opened, its link glows gently */
+summary.hint { animation: hint 1.6s ease-in-out infinite; border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
+@keyframes hint { 0%,100% { background: transparent; } 50% { background: var(--blue-soft); } }
+/* the section toggle before there's anything to fold */
+.collapse:disabled { opacity: .35; cursor: not-allowed; }
+.collapse:disabled:hover { border-color: var(--line); }
+/* the title text gives way so the actions stay on the right, as in every section */
+.head > div:first-child { flex: 1 1 320px; min-width: 0; }
+.head-actions { flex: none; }

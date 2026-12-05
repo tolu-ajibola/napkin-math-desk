@@ -62,3 +62,32 @@ def test_expansion_signals():
     assert sig["fernway"] == ["commit underused", "usage dropped"]
     assert sig["sakuta"] == ["scale plan ask"]
     assert sig["nordwind"] == []
+
+
+def test_a_quote_that_exists_but_does_not_say_the_value_is_rejected():
+    """The live bug: 're-embedded monthly' recorded as 220M rewrites a month, because the quote also holds '220M'."""
+    from types import SimpleNamespace as NS
+    q = "Today we embed 220M contract clauses with 1024-dimensional vectors, and the corpus is re-embedded monthly"
+    findings = {"summary": "s", "assumptions": {
+        "docs": {"value": 220e6, "source": "stated", "source_id": "lexalith-blog", "quote": "220M contract clauses"},
+        "dims": {"value": 1024, "source": "stated", "source_id": "lexalith-blog", "quote": "1024-dimensional"},
+        "namespaces": {"value": 1400, "source": "stated", "source_id": "lexalith-security", "quote": "1,400 law firms"},
+        "qps": {"value": 900, "source": "stated", "source_id": "lexalith-jobs", "quote": "900 queries per second"},
+        "rewrite_per_month": {"value": 220e6, "source": "stated", "source_id": "lexalith-blog", "quote": q},
+        "batch_kb": {"value": 1e-7, "source": "inferred", "quote": "guess"},
+        "features": {"value": ["customer-managed keys", "SSO"], "source": "stated", "source_id": "lexalith-security",
+                     "quote": "customer-managed keys; SSO"}}}
+    turn = NS(content=[NS(type="tool_use", id="t", name="submit_findings", input=findings)])
+    client = NS(messages=NS(create=lambda **kw: turn))
+    r = agents.research("lexalith", use_claude=True, client=client)
+    a = r["assumptions"]
+    assert a["rewrite_per_month"]["value"] == 1.0 and a["batch_kb"]["value"] == 1000   # dropped, defaults used
+    assert sorted(a["features"]["value"]) == ["cmek", "sso"] and r["price"]["plan"] == "enterprise"
+    assert r["price"]["bill"] < 10000 and any("rewrite_per_month" in p for p in r["rejected"][0])
+
+
+def test_rewrite_rate_must_match_the_words():
+    from napkin import extract
+    t = "refreshed daily"
+    assert extract.check({"rewrite_per_month": {"value": 30, "source": "stated", "quote": t}}, t) == []
+    assert extract.check({"rewrite_per_month": {"value": 1, "source": "stated", "quote": t}}, t)
