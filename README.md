@@ -2,7 +2,7 @@
 
 **Every prospect gets the napkin math.** AI go-to-market agents for a usage-priced search database: outbound research, inbound triage and expansion signals, on one set of routing rules. Claude reads and writes. Code prices, decides and checks every number.
 
-Built as an expression of interest in RevOps and GTM engineering at turbopuffer. Not affiliated with turbopuffer. Every company, person and number in the data is invented; the pricing rules follow turbopuffer's public pricing page, at illustrative rates ([docs/pricing-rules.md](docs/pricing-rules.md)).
+A case study in go-to-market engineering for usage-priced infrastructure, using turbopuffer's public pricing as the worked example. Not affiliated with turbopuffer. Every company, person and number in the data is invented; the pricing rules follow turbopuffer's public pricing page, at illustrative rates ([docs/pricing-rules.md](docs/pricing-rules.md)).
 
 **Live lab:** https://napkin-math-desk.replit.app
 
@@ -15,7 +15,7 @@ Built as an expression of interest in RevOps and GTM engineering at turbopuffer.
 
 ## Why this shape
 
-turbopuffer wins on math: what search costs today versus on object storage. So the go-to-market system should do that math for every prospect and show its working, the way a deployed engineer would. The model never does the arithmetic. It turns words into assumptions, each one quoted or labelled as a guess; code prices them with the published rules; routing rules decide who acts and by when; a person sends.
+A search database built on object storage wins on math: what search costs today versus on object storage. So the go-to-market system should do that math for every prospect and show its working, the way a deployed engineer would. The model never does the arithmetic. It turns words into assumptions, each one quoted or labelled as a guess; code prices them with the published rules; routing rules decide who acts and by when; a person sends.
 
 ## What's in it
 

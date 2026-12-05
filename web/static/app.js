@@ -29,6 +29,13 @@ async function api(path, body) {
   });
 })();
 
+/* ---------- who it's for: neutral by default, tailored only from the link that was sent ---------- */
+const FOR = { turbopuffer: "built for turbopuffer · an expression of interest in revops and gtm engineering" };
+try {
+  const who = new URLSearchParams(location.search).get("for");
+  if (who && FOR[who.toLowerCase()]) $("#eyebrow").textContent = FOR[who.toLowerCase()];
+} catch (e) {}
+
 /* ---------- 00 napkin ---------- */
 const PRESETS = [
   ["multi-tenant support agent", "40M support tickets, 1536-dim embeddings, split across 3000 customer namespaces, 2000 queries per second, rewritten monthly"],
