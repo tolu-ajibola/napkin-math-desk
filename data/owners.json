@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ae-na",
+  "name": "Priya Raman",
+  "role": "AE",
+  "region": "NA"
+ },
+ {
+  "id": "ae-emea",
+  "name": "Marco Ferri",
+  "role": "AE",
+  "region": "EMEA"
+ },
+ {
+  "id": "ae-apac",
+  "name": "Aiko Sato",
+  "role": "AE",
+  "region": "APAC"
+ },
+ {
+  "id": "de-na",
+  "name": "Sam Whitaker",
+  "role": "DE",
+  "region": "NA"
+ },
+ {
+  "id": "de-intl",
+  "name": "Jules Moreau",
+  "role": "DE",
+  "region": "EMEA"
+ }
+]

@@ -1,0 +1,9 @@
+[project]
+name = "napkin-math-desk"
+version = "0.1.0"
+description = "Every prospect gets the napkin math: AI GTM agents for a usage-priced search database, with code doing the pricing and checking every number."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

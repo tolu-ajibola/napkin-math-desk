@@ -1,0 +1,16 @@
+[
+ {
+  "ae": "AE A",
+  "story": "Sold a $12,000/month commit to an account using $4,000/month. Usage stayed flat.",
+  "new_commit_monthly": 12000,
+  "usage_start_monthly": 4000,
+  "usage_end_monthly": 4300
+ },
+ {
+  "ae": "AE B",
+  "story": "Right-sized a $3,000/month commit, then helped the team move two more products over.",
+  "new_commit_monthly": 3000,
+  "usage_start_monthly": 2500,
+  "usage_end_monthly": 9800
+ }
+]

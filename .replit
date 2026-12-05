@@ -1,0 +1,10 @@
+run = "python -m web.server"
+modules = ["python-3.12"]
+
+[deployment]
+run = ["sh", "-c", "gunicorn --bind 0.0.0.0:$PORT --threads 8 --workers 1 --timeout 120 web.server:app"]
+deploymentTarget = "vm"
+
+[[ports]]
+localPort = 8080
+externalPort = 80

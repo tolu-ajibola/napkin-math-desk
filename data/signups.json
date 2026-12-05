@@ -1,0 +1,356 @@
+[
+ {
+  "id": "su-1",
+  "company": "Mosaic Agents",
+  "email_domain": "mosaicagents.dev",
+  "region": "NA",
+  "employees": 35,
+  "signed_up": "2026-11-23",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 0.6,
+    "queries": 20000,
+    "namespaces": 40,
+    "written_gb": 0.15
+   },
+   {
+    "day": 2,
+    "stored_gb": 1.14,
+    "queries": 42000,
+    "namespaces": 64,
+    "written_gb": 0.285
+   },
+   {
+    "day": 3,
+    "stored_gb": 2.166,
+    "queries": 88200,
+    "namespaces": 102,
+    "written_gb": 0.541
+   },
+   {
+    "day": 4,
+    "stored_gb": 4.115,
+    "queries": 185220,
+    "namespaces": 163,
+    "written_gb": 1.029
+   },
+   {
+    "day": 5,
+    "stored_gb": 7.819,
+    "queries": 388962,
+    "namespaces": 262,
+    "written_gb": 1.955
+   },
+   {
+    "day": 6,
+    "stored_gb": 14.857,
+    "queries": 816820,
+    "namespaces": 419,
+    "written_gb": 3.714
+   },
+   {
+    "day": 7,
+    "stored_gb": 28.228,
+    "queries": 1715322,
+    "namespaces": 671,
+    "written_gb": 7.057
+   }
+  ]
+ },
+ {
+  "id": "su-2",
+  "company": "Brightpath Tutors",
+  "email_domain": "brightpath.io",
+  "region": "EMEA",
+  "employees": 120,
+  "signed_up": "2026-11-23",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 4.0,
+    "queries": 150000,
+    "namespaces": 60,
+    "written_gb": 1.0
+   },
+   {
+    "day": 2,
+    "stored_gb": 4.48,
+    "queries": 172500,
+    "namespaces": 63,
+    "written_gb": 1.12
+   },
+   {
+    "day": 3,
+    "stored_gb": 5.018,
+    "queries": 198374,
+    "namespaces": 66,
+    "written_gb": 1.254
+   },
+   {
+    "day": 4,
+    "stored_gb": 5.62,
+    "queries": 228131,
+    "namespaces": 69,
+    "written_gb": 1.405
+   },
+   {
+    "day": 5,
+    "stored_gb": 6.294,
+    "queries": 262350,
+    "namespaces": 72,
+    "written_gb": 1.574
+   },
+   {
+    "day": 6,
+    "stored_gb": 7.049,
+    "queries": 301703,
+    "namespaces": 76,
+    "written_gb": 1.762
+   },
+   {
+    "day": 7,
+    "stored_gb": 7.895,
+    "queries": 346959,
+    "namespaces": 80,
+    "written_gb": 1.974
+   }
+  ]
+ },
+ {
+  "id": "su-3",
+  "company": null,
+  "email_domain": "gmail.com",
+  "region": "NA",
+  "employees": null,
+  "signed_up": "2026-11-24",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 0.02,
+    "queries": 300,
+    "namespaces": 1,
+    "written_gb": 0.005
+   },
+   {
+    "day": 2,
+    "stored_gb": 0.021,
+    "queries": 306,
+    "namespaces": 1,
+    "written_gb": 0.005
+   },
+   {
+    "day": 3,
+    "stored_gb": 0.022,
+    "queries": 312,
+    "namespaces": 1,
+    "written_gb": 0.006
+   },
+   {
+    "day": 4,
+    "stored_gb": 0.023,
+    "queries": 318,
+    "namespaces": 1,
+    "written_gb": 0.006
+   },
+   {
+    "day": 5,
+    "stored_gb": 0.024,
+    "queries": 324,
+    "namespaces": 1,
+    "written_gb": 0.006
+   },
+   {
+    "day": 6,
+    "stored_gb": 0.026,
+    "queries": 331,
+    "namespaces": 1,
+    "written_gb": 0.006
+   },
+   {
+    "day": 7,
+    "stored_gb": 0.027,
+    "queries": 337,
+    "namespaces": 1,
+    "written_gb": 0.007
+   }
+  ]
+ },
+ {
+  "id": "su-4",
+  "company": "Fathom Robotics",
+  "email_domain": "fathomrobotics.com",
+  "region": "NA",
+  "employees": 400,
+  "signed_up": "2026-11-23",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 1.5,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.375
+   },
+   {
+    "day": 2,
+    "stored_gb": 1.515,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.379
+   },
+   {
+    "day": 3,
+    "stored_gb": 1.53,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.383
+   },
+   {
+    "day": 4,
+    "stored_gb": 1.545,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.386
+   },
+   {
+    "day": 5,
+    "stored_gb": 1.561,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.39
+   },
+   {
+    "day": 6,
+    "stored_gb": 1.577,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.394
+   },
+   {
+    "day": 7,
+    "stored_gb": 1.592,
+    "queries": 2000,
+    "namespaces": 2,
+    "written_gb": 0.398
+   }
+  ]
+ },
+ {
+  "id": "su-5",
+  "company": null,
+  "email_domain": "proton.me",
+  "region": "APAC",
+  "employees": null,
+  "signed_up": "2026-11-24",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 2.5,
+    "queries": 90000,
+    "namespaces": 10,
+    "written_gb": 0.625
+   },
+   {
+    "day": 2,
+    "stored_gb": 4.25,
+    "queries": 162000,
+    "namespaces": 15,
+    "written_gb": 1.062
+   },
+   {
+    "day": 3,
+    "stored_gb": 7.225,
+    "queries": 291600,
+    "namespaces": 22,
+    "written_gb": 1.806
+   },
+   {
+    "day": 4,
+    "stored_gb": 12.282,
+    "queries": 524880,
+    "namespaces": 33,
+    "written_gb": 3.071
+   },
+   {
+    "day": 5,
+    "stored_gb": 20.88,
+    "queries": 944784,
+    "namespaces": 50,
+    "written_gb": 5.22
+   },
+   {
+    "day": 6,
+    "stored_gb": 35.496,
+    "queries": 1700611,
+    "namespaces": 75,
+    "written_gb": 8.874
+   },
+   {
+    "day": 7,
+    "stored_gb": 60.344,
+    "queries": 3061100,
+    "namespaces": 113,
+    "written_gb": 15.086
+   }
+  ]
+ },
+ {
+  "id": "su-6",
+  "company": "Cobalt Docs",
+  "email_domain": "cobaltdocs.com",
+  "region": "EMEA",
+  "employees": 60,
+  "signed_up": "2026-11-23",
+  "usage": [
+   {
+    "day": 1,
+    "stored_gb": 9.0,
+    "queries": 400000,
+    "namespaces": 300,
+    "written_gb": 2.25
+   },
+   {
+    "day": 2,
+    "stored_gb": 9.54,
+    "queries": 432000,
+    "namespaces": 312,
+    "written_gb": 2.385
+   },
+   {
+    "day": 3,
+    "stored_gb": 10.112,
+    "queries": 466560,
+    "namespaces": 324,
+    "written_gb": 2.528
+   },
+   {
+    "day": 4,
+    "stored_gb": 10.719,
+    "queries": 503884,
+    "namespaces": 337,
+    "written_gb": 2.68
+   },
+   {
+    "day": 5,
+    "stored_gb": 11.362,
+    "queries": 544195,
+    "namespaces": 350,
+    "written_gb": 2.841
+   },
+   {
+    "day": 6,
+    "stored_gb": 12.044,
+    "queries": 587731,
+    "namespaces": 364,
+    "written_gb": 3.011
+   },
+   {
+    "day": 7,
+    "stored_gb": 12.767,
+    "queries": 634749,
+    "namespaces": 379,
+    "written_gb": 3.192
+   }
+  ]
+ }
+]

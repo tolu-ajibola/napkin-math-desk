@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Napkin Math Desk</title>
+<meta name="description" content="Every prospect gets the napkin math: AI GTM agents for a usage-priced search database. Claude reads and writes; code prices, decides and checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand mono">napkin math desk</div>
+    <nav class="top-nav">
+      <span class="chip quiet">fictional data</span>
+      <a class="btn ghost" id="repo-link" href="https://github.com/tolu-ajibola/napkin-math-desk" target="_blank" rel="noopener">code and tests</a>
+      <button class="icon-btn" id="theme" aria-label="Switch light or dark">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow mono">built for turbopuffer · an expression of interest in revops and gtm engineering</p>
+    <h1 class="mono">every prospect gets the napkin math.</h1>
+    <p class="sub">AI agents for a usage-priced search database: outbound research, inbound triage and expansion signals. Claude reads and writes. Code prices, decides and checks every number.</p>
+<pre class="diagram" aria-hidden="true">┌────────────┐    ┌────────────┐    ┌────────────┐    ┌────────────┐
+│ claude     │───▶│ code       │───▶│ rules      │───▶│ a human    │
+│ reads      │    │ prices     │    │ route      │    │ sends      │
+└────────────┘    └────────────┘    └────────────┘    └────────────┘</pre>
+  </section>
+
+  <section class="card napkin" id="napkin">
+    <div class="head">
+      <div><h2 class="mono">00 / the napkin</h2><p class="lede">Describe a search workload in plain words. Try your own.</p></div>
+      <span class="fish mono" id="fish" aria-hidden="true">&gt;&lt;(((º&gt;</span>
+    </div>
+    <div class="presets" id="presets"></div>
+    <form id="napkin-form">
+      <textarea id="napkin-text" rows="3" aria-label="Workload description">40M support tickets, 1536-dim embeddings, split across 3000 customer namespaces, 2000 queries per second, rewritten monthly</textarea>
+      <div class="row"><button class="btn go" id="run-napkin">do the napkin math</button><span class="err" id="napkin-err"></span></div>
+    </form>
+    <div id="napkin-out" hidden></div>
+  </section>
+
+  <ol class="steps">
+    <li class="step" id="st1"><div class="card">
+      <div class="head"><div><h2 class="mono">01 / outbound: who's in pain</h2>
+        <p class="lede">A research agent reads each prospect's public pages, calls the pricing tool, and cites every number it finds.</p></div>
+        <button class="btn go" id="run-research">run the research agent</button></div>
+      <div id="out1" hidden></div></div></li>
+
+    <li class="step" id="st2"><div class="card">
+      <div class="head"><div><h2 class="mono">02 / inbound: is this the next big one?</h2>
+        <p class="lede">New sign-ups on the $16 plan, read by their first week of usage, not by a form.</p></div>
+        <button class="btn go" id="run-inbound">read the sign-ups</button></div>
+      <div id="out2" hidden></div></div></li>
+
+    <li class="step" id="st3"><div class="card">
+      <div class="head"><div><h2 class="mono">03 / expansion: who's outgrowing their plan</h2>
+        <p class="lede">Spend trends and shared Slack channels, turned into a note for the right owner. Then the deal desk and comp.</p></div>
+        <button class="btn go" id="run-expansion">check the accounts</button></div>
+      <div id="out3" hidden></div></div></li>
+
+    <li class="step" id="st4"><div class="card">
+      <div class="head"><div><h2 class="mono">04 / proof</h2>
+        <p class="lede">Ten end-to-end evals: refusals, prompt injection, citations, routing. The same checks run in CI.</p></div>
+        <button class="btn go" id="run-evals">run the 10 evals</button></div>
+      <div id="out4" hidden></div></div></li>
+  </ol>
+
+  <section class="card close" id="close" hidden>
+    <h2 class="mono">what this is, in the repo</h2>
+    <div class="facts">
+      <div><b>9</b><span>published pricing rules, each quoted in the code</span></div>
+      <div><b id="f-tests">56</b><span>tests, run in CI on every push</span></div>
+      <div><b>10</b><span>end-to-end evals, offline and against Claude</span></div>
+      <div><b>3</b><span>agents writing into one set of routing rules</span></div>
+    </div>
+    <p class="fine">Rates are illustrative, at the published caps. The rules (logical bytes, the 10 KB write minimum, the batch discount, the 1.28 GB query floor and tiers, plan minimums) follow turbopuffer's public pricing page.</p>
+  </section>
+</main>
+
+<footer class="wrap foot mono">
+  <span>fictional companies, people and numbers. not affiliated with turbopuffer.</span>
+  <span id="agent-mode"></span>
+</footer>
+
+<button type="button" class="next-pill" id="next-pill" hidden><span class="np-k">next</span><b id="next-text"></b><span class="np-arrow" id="next-arrow" aria-hidden="true">↓</span></button>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+[
+ {
+  "id": "halden",
+  "name": "Halden AI",
+  "region": "NA",
+  "plan": "scale",
+  "monthly_commit": 0,
+  "ae": "ae-na",
+  "de": "de-na",
+  "weekly_spend": [
+   610,
+   690,
+   780,
+   905,
+   1040,
+   1220,
+   1410,
+   1650
+  ],
+  "slack": [
+   {
+    "who": "Halden eng",
+    "text": "We're adding 3 new product lines next month, each with its own namespace."
+   },
+   {
+    "who": "Halden eng",
+    "text": "Thanks, the batch writes tip cut our write cost a lot."
+   }
+  ]
+ },
+ {
+  "id": "orbit",
+  "name": "Orbit Legal",
+  "region": "EMEA",
+  "plan": "scale",
+  "monthly_commit": 0,
+  "ae": "ae-emea",
+  "de": "de-intl",
+  "weekly_spend": [
+   820,
+   840,
+   815,
+   860,
+   870,
+   880,
+   900,
+   910
+  ],
+  "slack": [
+   {
+    "who": "Orbit security",
+    "text": "Our biggest client asked whether you support customer-managed keys and private networking. Do you?"
+   },
+   {
+    "who": "Orbit eng",
+    "text": "Query latency looks great this week."
+   }
+  ]
+ },
+ {
+  "id": "fernway",
+  "name": "Fernway",
+  "region": "NA",
+  "plan": "enterprise",
+  "monthly_commit": 12000,
+  "ae": "ae-na",
+  "de": "de-na",
+  "weekly_spend": [
+   2900,
+   2850,
+   2700,
+   2400,
+   2000,
+   1500,
+   1150,
+   1080
+  ],
+  "slack": [
+   {
+    "who": "Fernway eng",
+    "text": "We moved our nightly reindex to a smaller corpus to save time."
+   }
+  ]
+ },
+ {
+  "id": "sakuta",
+  "name": "Sakuta Mobility",
+  "region": "APAC",
+  "plan": "launch",
+  "monthly_commit": 0,
+  "ae": "ae-apac",
+  "de": "de-intl",
+  "weekly_spend": [
+   40,
+   45,
+   52,
+   61,
+   70,
+   84,
+   99,
+   118
+  ],
+  "slack": [
+   {
+    "who": "Sakuta eng",
+    "text": "Do you have SSO? Our IT team needs SAML before we roll out to more teams."
+   }
+  ]
+ },
+ {
+  "id": "nordwind",
+  "name": "Nordwind Maps",
+  "region": "EMEA",
+  "plan": "enterprise",
+  "monthly_commit": 6000,
+  "ae": "ae-emea",
+  "de": "de-intl",
+  "weekly_spend": [
+   1500,
+   1520,
+   1490,
+   1530,
+   1510,
+   1540,
+   1525,
+   1535
+  ],
+  "slack": [
+   {
+    "who": "Nordwind eng",
+    "text": "All good here, thanks for the quick fix last week."
+   }
+  ]
+ }
+]
