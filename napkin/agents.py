@@ -178,7 +178,7 @@ def outbound_facts(r):
     stated = {k: v["value"] for k, v in a.items() if v["source"] == "stated"}
     assumed = {k: v["value"] for k, v in a.items() if v["source"] != "stated" and k != "features"}
     return {"prospect": r["name"], "what_they_build": r["what"], "stated_by_them": stated, "our_assumptions": assumed,
-            "monthly_estimate": r["price"]["bill"], "plan": r["price"]["plan"], "usage_before_minimum": r["price"]["usage"],
+            "monthly_estimate": r["price"]["bill"], "plan": r["price"]["plan"], "usage_before_minimum": r["price"]["usage"], "enterprise_premium": r["price"]["premium"],
             "plan_minimum": r["price"]["minimum"],
             "lines": [{"label": x["label"], "amount": x["amount"], "working": x["working"]} for x in r["price"]["lines"]],
             "insight": r["price"]["insights"][0], "rates": r["price"]["rates_note"]}
@@ -206,7 +206,7 @@ def outbound_template(f):
         bits.append(f"{s['qps']:,g} queries per second")
     opener = ("Hi, napkin math on the workload you described: " if f["prospect"] == "your team"
               else f"Hi, I read how {f['prospect']} handles search: ")
-    at_min = f["monthly_estimate"] > f["usage_before_minimum"] + 0.01
+    at_min = f["monthly_estimate"] > f["usage_before_minimum"] + f.get("enterprise_premium", 0) + 0.01
     price_line = (f"Usage alone comes to about ${f['usage_before_minimum']:,.0f}/month, so the bill is the {f['plan']} plan "
                   f"minimum of ${f['plan_minimum']:,}/month." if at_min else
                   f"Napkin math says that runs about ${f['monthly_estimate']:,.0f}/month on turbopuffer ({f['plan']} plan).")
@@ -308,7 +308,7 @@ def read_asks(messages):
 def expansion(aid):
     a = ACCOUNTS[aid]
     w = a["weekly_spend"]
-    monthly = round(w[-1] * 4.33, 2)
+    monthly = round(w[-1] * 4.33)  # whole dollars, so every place that shows it agrees
     fc = backbone.forecast_monthly(w, 3)
     asks = read_asks(a["slack"])
     sigs = []

@@ -55,3 +55,9 @@ def test_vendor_named_in_the_facts_is_allowed():
 def test_offline_evals_pass():
     from evals.run import run_all
     assert all(r["passed"] for r in run_all(live=False))
+
+
+def test_enterprise_premium_is_not_mistaken_for_the_plan_minimum():
+    # Lexalith: usage + 35% premium is above the $4,096 minimum, so the email must not say "the bill is the minimum"
+    d = writer.write("outbound", facts(), agents.outbound_template, use_claude=False)
+    assert "plan minimum" not in d["body"] and "$6,358" in d["body"]
