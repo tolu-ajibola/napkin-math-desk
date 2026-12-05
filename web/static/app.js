@@ -244,8 +244,11 @@ function draftHtml(r) {
   const rej = (r.rejected || []).map((p) => `<div class="rejected">The checker sent a draft back: ${esc(p.join("; "))}</div>`).join("");
   const errs = (r.errors || []).map((x) => `<p class="note">Claude was unavailable (${esc(x)}), so the template wrote it.</p>`).join("");
   const f = r.facts || {};
-  const who = f.from ? `<p class="note to">To the prospect · from ${esc(f.from)}, ${esc(f.from_role)}${f.cc ? ` · copied: ${esc(f.cc)}, ${esc(f.cc_role)}` : ""}</p>` : "";
-  return `<div style="margin-top:8px">${who}<div class="draft">${r.subject ? `<span class="subj">subject: ${esc(r.subject)}</span>` : ""}${esc(r.body)}</div>
+  const to = f.from ? "The prospect" : f.company ? f.company : f.ae ? `${f.ae}, on Slack` : "";
+  const rows = [["To", to], ["From", f.from && [f.from, f.from_role]], ["Cc", f.cc && [f.cc, f.cc_role]], ["Subject", r.subject]]
+    .filter(([, v]) => v)
+    .map(([k, v]) => `<span>${k}</span><b>${Array.isArray(v) ? `${esc(v[0])}<em>${esc(v[1])}</em>` : esc(v)}</b>`).join("");
+  return `<div style="margin-top:8px"><div class="draft">${rows ? `<div class="mail-head">${rows}</div>` : ""}<div class="mail-body">${esc(r.body)}</div></div>
     <div class="meta"><span class="ok">✓ Checked by code</span><span>${r.source === "claude" ? "Written by Claude" : "Written by the template, from the same facts"}</span></div>${rej}${errs}
     <details style="margin-top:6px"><summary>What the checker verified</summary><p class="note" style="margin-top:6px">Every number is in the facts. No vendor the facts don't name. No personal email address. No promises, no dashes, no placeholders. It says the math rests on assumptions.</p></details></div>`;
 }

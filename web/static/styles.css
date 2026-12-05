@@ -206,3 +206,9 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .what-is summary { cursor: pointer; color: var(--blue); font-size: 14.5px; }
 .what-is p { margin: 6px 0 0; max-width: 60ch; }
 .levers .amt { color: var(--good); }
+.draft { white-space: normal; }
+.mail-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.mail-head span { color: var(--muted); }
+.mail-head b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.mail-head em { font-style: normal; font-weight: 400; color: var(--ink-2); margin-left: 8px; }
+.mail-body { white-space: pre-line; }
