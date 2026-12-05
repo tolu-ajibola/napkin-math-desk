@@ -16,7 +16,12 @@ let S = null, research = null, desk = { account: "halden", commit: null }, compP
 const prog = { napkin: false, researched: false, drafted: false, inbound: false, expansion: false, desk: false, comp: false, evals: false };
 
 async function api(path, body) {
-  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  let r;
+  try {
+    r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  } catch (e) {
+    throw new Error("Couldn't reach the server. Reload the page and try again.");
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
   return j;
@@ -38,6 +43,51 @@ try {
   const who = new URLSearchParams(location.search).get("for");
   if (who && FOR[who.toLowerCase()]) $("#eyebrow").textContent = FOR[who.toLowerCase()];
 } catch (e) {}
+
+/* ---------- the pipeline at the top: plays the real result of each run ---------- */
+let flowTimer = null;
+function playFlow(r) {
+  const flow = $("#flow");
+  if (!flow) return;
+  const stages = $$(".stage", flow);
+  const stated = DRIVERS.filter((k) => r.assumptions[k] && r.assumptions[k].source === "stated").length;
+  const bill = r.price ? r.price.bill : null;
+  const route = !r.price ? "hold: no estimate" : bill >= S.thresholds.enterprise ? "AE + deployed engineer" : bill >= S.thresholds.scale ? "deployed engineer note" : "self-serve, no touch";
+  const res = [`${stated} of 4 numbers found` + (r.suspicious_text_ignored ? ", injection ignored" : ""),
+               r.price ? `${money(bill)}/month, ${r.price.plan} plan` : "no estimate",
+               route,
+               !r.price ? "nothing sent" : bill >= S.thresholds.scale ? "draft ready to review" : "nothing sent"];
+  clearTimeout(flowTimer);
+  stages.forEach((st, i) => { st.classList.remove("on", "done"); $(`#flow-r${i}`).textContent = "…"; });
+  flow.classList.add("running");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = (i) => {
+    if (i > 0) { stages[i - 1].classList.remove("on"); stages[i - 1].classList.add("done"); $(`#flow-r${i - 1}`).textContent = res[i - 1]; }
+    if (i === stages.length) { flow.classList.remove("running"); return; }
+    stages[i].classList.add("on");
+    flowTimer = setTimeout(() => step(i + 1), reduce ? 0 : 450);
+  };
+  step(0);
+}
+
+/* ---------- collapsible sections ---------- */
+$$(".card > .head").forEach((head) => {
+  const card = head.parentElement;
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "collapse"; btn.textContent = "▾";
+  btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Collapse this section");
+  btn.addEventListener("click", () => {
+    const shut = card.classList.toggle("collapsed");
+    btn.setAttribute("aria-expanded", String(!shut));
+    btn.setAttribute("aria-label", shut ? "Expand this section" : "Collapse this section");
+  });
+  const action = head.querySelector(":scope > .btn, :scope > .fish");
+  const wrap = document.createElement("div");
+  wrap.className = "head-actions";
+  if (action) wrap.appendChild(action);
+  wrap.appendChild(btn);
+  head.appendChild(wrap);
+});
 
 /* ---------- 00 napkin ---------- */
 const PRESETS = [
@@ -113,6 +163,7 @@ async function runNapkin() {
           <div id="napkin-draft-out"></div></div></div>`
         : `<div class="refusal"><b>No estimate.</b> ${esc(r.refusal)}</div>`}</div>`;
     out.hidden = false;
+    playFlow(r);
     const fish = $("#fish"); fish.classList.add("puffed"); fish.innerHTML = "&gt;&lt;(((((º&gt;"; setTimeout(() => { fish.classList.remove("puffed"); fish.innerHTML = "&gt;&lt;(((º&gt;"; }, 900);
     const d = $("#napkin-draft");
     if (d) d.addEventListener("click", async () => {
@@ -299,11 +350,7 @@ function nextTarget() {
   return [null, null];
 }
 function update() {
-  [["#st1", prog.napkin], ["#st2", prog.researched], ["#st3", prog.inbound], ["#st4", prog.expansion]].forEach(([id, open]) => $(id).classList.toggle("is-locked", !open));
-  $("#run-research").disabled = !prog.napkin;
-  $("#run-inbound").disabled = !prog.researched || prog.inbound;
-  $("#run-expansion").disabled = !prog.inbound || prog.expansion;
-  $("#run-evals").disabled = !prog.expansion || $("#run-evals").textContent === "Running…";
+  $("#run-evals").disabled = $("#run-evals").textContent === "Running…";
   $("#close").hidden = !prog.evals;
   $$(".is-next").forEach((e) => e.classList.remove("is-next"));
   const [text, target] = nextTarget();
@@ -326,8 +373,8 @@ addEventListener("scroll", () => { const [t, el] = nextTarget(); pill(t, el); },
 addEventListener("resize", () => { const [t, el] = nextTarget(); pill(t, el); });
 
 $("#run-research").addEventListener("click", runResearch);
-$("#run-inbound").addEventListener("click", () => { prog.inbound = true; renderInbound(); update(); $("#out2").scrollIntoView({ behavior: "smooth", block: "start" }); });
-$("#run-expansion").addEventListener("click", () => { prog.expansion = true; renderExpansion(); update(); $("#out3").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("#run-inbound").addEventListener("click", () => { prog.inbound = true; renderInbound(); $("#run-inbound").textContent = "Read them again"; update(); $("#out2").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("#run-expansion").addEventListener("click", () => { prog.expansion = true; renderExpansion(); $("#run-expansion").textContent = "Check them again"; update(); $("#out3").scrollIntoView({ behavior: "smooth", block: "start" }); });
 $("#run-evals").addEventListener("click", runEvals);
 
 (async function init() {

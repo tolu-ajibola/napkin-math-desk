@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -28,10 +29,15 @@
     <p class="eyebrow" id="eyebrow">A case study · AI go-to-market agents for usage-priced infrastructure</p>
     <h1 class="mono">every prospect gets the napkin math.</h1>
     <p class="sub">AI agents for a usage-priced search database: outbound research, inbound triage and expansion signals. Claude reads and writes. Code prices, decides and checks every number.</p>
-<pre class="diagram" aria-hidden="true">┌────────────┐    ┌────────────┐    ┌────────────┐    ┌────────────┐
-│ claude     │───▶│ code       │───▶│ rules      │───▶│ a human    │
-│ reads      │    │ prices     │    │ route      │    │ sends      │
-└────────────┘    └────────────┘    └────────────┘    └────────────┘</pre>
+<div class="flow" id="flow" aria-label="How a workload moves through the system">
+      <div class="stage" data-i="0"><span class="who">claude</span><span class="what">reads</span><span class="res" id="flow-r0">the words</span></div>
+      <div class="link" aria-hidden="true"><i></i></div>
+      <div class="stage" data-i="1"><span class="who">code</span><span class="what">prices</span><span class="res" id="flow-r1">the bill</span></div>
+      <div class="link" aria-hidden="true"><i></i></div>
+      <div class="stage" data-i="2"><span class="who">rules</span><span class="what">route</span><span class="res" id="flow-r2">to an owner</span></div>
+      <div class="link" aria-hidden="true"><i></i></div>
+      <div class="stage" data-i="3"><span class="who">a human</span><span class="what">sends</span><span class="res" id="flow-r3">the email</span></div>
+    </div>
   </section>
 
   <section class="card napkin" id="napkin">
