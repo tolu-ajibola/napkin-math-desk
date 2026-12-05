@@ -1,6 +1,6 @@
 # napkin math desk
 
-**Every account gets the napkin math.** Prospects before the first call, sign-ups in their first week, customers before they outgrow their plan: AI go-to-market agents for a usage-priced search database, on one set of routing rules. Claude reads and writes. Code prices, decides and checks every number.
+**Every account gets the napkin math.** Know what every account could be worth, and who should talk to them next: prospects who write in, prospects who haven't yet, sign-ups in their first week, customers before they outgrow their plan. AI go-to-market agents for a usage-priced search database, on one set of routing rules. Claude reads and writes. Code prices, decides and checks every number.
 
 A case study in go-to-market engineering for usage-priced infrastructure, using turbopuffer's public pricing as the worked example. Not affiliated with turbopuffer. Every company, person and number in the data is invented; the pricing rules follow turbopuffer's public pricing page, at illustrative rates ([docs/pricing-rules.md](docs/pricing-rules.md)).
 
