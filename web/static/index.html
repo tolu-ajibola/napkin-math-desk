@@ -37,7 +37,8 @@
 
   <section class="card napkin" id="napkin">
     <div class="head">
-      <div><h2 class="mono">00 / the napkin</h2><p class="lede">Describe a search workload in plain words. Try your own.</p></div>
+      <div><h2 class="mono">00 / the napkin</h2><p class="lede"><b>Scenario:</b> a prospect describes their search setup in the contact form. You're the prospect: pick an example or write your own.</p>
+        <details class="what-is"><summary>What's napkin math?</summary><p class="note">A quick estimate from a few known numbers: rough, but close enough to decide. Here, what a workload would cost each month on a database that bills by usage.</p></details></div>
       <span class="fish mono" id="fish" aria-hidden="true">&gt;&lt;(((º&gt;</span>
     </div>
     <div class="presets" id="presets"></div>
@@ -51,28 +52,28 @@
   <ol class="steps">
     <li class="step" id="st1"><div class="card">
       <div class="head"><div><h2 class="mono">01 / outbound: who's in pain</h2>
-        <p class="lede">A research agent reads each prospect's public pages, calls the pricing tool, and cites every number it finds.</p></div>
+        <p class="lede"><b>Scenario:</b> nobody has reached out yet. An agent reads 7 companies' public pages, prices what they describe and cites every number.</p></div>
         <button class="btn go" id="run-research">Run the research agent</button></div>
       <div class="flow mini" data-key="outbound" hidden></div>
       <div id="out1" hidden></div></div></li>
 
     <li class="step" id="st2"><div class="card">
       <div class="head"><div><h2 class="mono">02 / inbound: is this the next big one?</h2>
-        <p class="lede">New sign-ups on the $16 plan, read by their first week of usage, not by a form.</p></div>
+        <p class="lede"><b>Scenario:</b> 6 teams signed up for the $16 plan last week. Their usage, not a form, says which is the next big account.</p></div>
         <button class="btn go" id="run-inbound">Read the sign-ups</button></div>
       <div class="flow mini" data-key="inbound" hidden></div>
       <div id="out2" hidden></div></div></li>
 
     <li class="step" id="st3"><div class="card">
       <div class="head"><div><h2 class="mono">03 / expansion: who's outgrowing their plan</h2>
-        <p class="lede">Spend trends and shared Slack channels, turned into a note for the right owner. Then the deal desk and comp.</p></div>
+        <p class="lede"><b>Scenario:</b> 5 paying customers. Spend trends and shared Slack channels say who's outgrowing their plan. Then the deal desk and comp.</p></div>
         <button class="btn go" id="run-expansion">Check the accounts</button></div>
       <div class="flow mini" data-key="expansion" hidden></div>
       <div id="out3" hidden></div></div></li>
 
     <li class="step" id="st4"><div class="card">
       <div class="head"><div><h2 class="mono">04 / proof</h2>
-        <p class="lede">Ten end-to-end evals: refusals, prompt injection, citations, routing. The same checks run in CI.</p></div>
+        <p class="lede"><b>Scenario:</b> no change ships until ten end-to-end checks pass: refusals, prompt injection, citations, routing. The same checks run in CI.</p></div>
         <button class="btn go" id="run-evals">Run the 10 evals</button></div>
       <div class="flow mini" data-key="evals" hidden></div>
       <div id="out4" hidden></div></div></li>
@@ -82,7 +83,7 @@
     <h2 class="mono">what this is, in the repo</h2>
     <div class="facts">
       <div><b>9</b><span>published pricing rules, each quoted in the code</span></div>
-      <div><b id="f-tests">60</b><span>tests, run in CI on every push</span></div>
+      <div><b id="f-tests">62</b><span>tests, run in CI on every push</span></div>
       <div><b>10</b><span>end-to-end evals, offline and against Claude</span></div>
       <div><b>3</b><span>agents writing into one set of routing rules</span></div>
     </div>

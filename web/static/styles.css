@@ -201,3 +201,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .flow.mini .stage { padding: 8px 10px; }
 .flow.mini .stage .what { font-size: 14px; }
 .card.no-output .collapse { display: none; }
+.lede b { color: var(--ink); font-weight: 600; }
+.what-is { margin-top: 6px; }
+.what-is summary { cursor: pointer; color: var(--blue); font-size: 14.5px; }
+.what-is p { margin: 6px 0 0; max-width: 60ch; }
+.levers .amt { color: var(--good); }

@@ -192,6 +192,7 @@ def outbound_facts(r):
             "plan_minimum": r["price"]["minimum"],
             "lines": [{"label": x["label"], "amount": x["amount"], "working": x["working"]} for x in r["price"]["lines"]],
             "insight": r["price"]["insights"][0], "rates": r["price"]["rates_note"],
+            "biggest_lever": (r["price"].get("levers") or [None])[0],
             "from": backbone.de_for(region)["name"], "from_role": "deployed engineer",
             "cc": backbone.ae_for(region)["name"] if big else None, "cc_role": "account executive" if big else None}
 
@@ -227,7 +228,10 @@ def outbound_template(f):
                   f"Napkin math says that runs about ${f['monthly_estimate']:,.0f}/month on turbopuffer ({plan} plan).")
     cc = (f"\n\nI've copied {f['cc']}, our {f['cc_role']}: at this size a committed-use contract is the "
           "conversation to have, not a self-serve plan.") if f.get("cc") else ""
-    body = (opener + ", ".join(bits) + ".\n\n" + price_line + f" {f['insight']}\n\n"
+    lv = f.get("biggest_lever")
+    lever = (f" The biggest lever: {lv['change'].split(' (')[0]}, which brings it to about "
+             f"${lv['new_monthly_estimate']:,.0f}/month.") if lv else ""
+    body = (opener + ", ".join(bits) + ".\n\n" + price_line + f" {f['insight']}{lever}\n\n"
             "It rests on assumptions where the details weren't stated (attribute size, batch size), and the rates are illustrative. "
             "What's the bill today? If it's well above that, it's worth a short call." + cc + f"\n\n{f['from'].split()[0]}")
     return {"subject": f"napkin math for {f['prospect']}'s search", "body": body}

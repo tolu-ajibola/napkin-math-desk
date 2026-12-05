@@ -218,6 +218,7 @@ async function runNapkin() {
       ${r.price ? `<div class="grid2"><div class="panel"><h3>The math, by code</h3>${priceHtml(r.price)}</div>
         <div class="panel"><h3>What a deployed engineer would flag</h3><div class="big">${money(r.price.bill)}<span class="note"> /month</span></div>
           ${r.price.insights.map((t) => `<div class="insight" style="margin-top:10px">${esc(t)}</div>`).join("")}
+          ${r.price.levers.length ? `<div class="levers"><h3 style="margin:14px 0 6px">What would lower it</h3>${r.price.levers.map((l) => `<div class="line"><span>${esc(cap(l.change))}</span><span class="amt">−${money(l.saves_per_month)}</span></div>`).join("")}<p class="note">Each change re-priced by the same code.</p></div>` : ""}
           <div class="row" style="margin-top:12px"><button class="btn ghost small" id="napkin-draft">Draft the reply to the prospect</button><span class="ok">✓ Every number computed by code</span></div>
           <div id="napkin-draft-out"></div></div></div>`
         : `<div class="refusal"><b>No estimate.</b> ${esc(r.refusal)}</div>`}</div>`;

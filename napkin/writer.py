@@ -30,8 +30,8 @@ def _walk(o, nums, strs):
     if isinstance(o, bool) or o is None:
         return
     if isinstance(o, (int, float)):
-        for v in (o, abs(o)):
-            nums.update({round(float(v), 2), round(float(v)), round(float(v), 1)})
+        for v in (o, abs(o)):  # rounded or with the cents dropped: $99,532.80 may be written $99,533 or $99,532
+            nums.update({round(float(v), 2), round(float(v)), round(float(v), 1), float(int(v))})
         if isinstance(o, float) and 0 < o <= 1:
             nums.add(round(o * 100))
     elif isinstance(o, str):
@@ -82,7 +82,8 @@ SYSTEM = {
     "outbound": """You are a deployed engineer at a search database company that prices on usage: the technical champion
 who answers the hard questions before a deal. Write a short email to an engineering lead at a prospect, from the
 person in "from", based only on the facts given. Lead with their workload in one line, then the napkin math for their
-monthly bill, then the one insight about what drives it. Say plainly that it rests on assumptions, and ask what they pay
+monthly bill, then what drives it (insight) and the biggest lever they control (biggest_lever, if set) with what it
+saves. Say plainly that it rests on assumptions, and ask what they pay
 today. If "cc" is set, say you've copied them and why: deal_size explains it. Follow deal_size: an enterprise-sized
 estimate is never presented as a self-serve plan price. Sign off with the sender's first name. No hype, no promises, no
 other vendors unless the facts name them, no dashes as punctuation, no placeholders. Every number must come from the

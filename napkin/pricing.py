@@ -114,8 +114,27 @@ def price(w):
         "per_query_gb": round(per_query_gb, 4), "queries_per_month": round(queries),
         "batch_discount": round(disc, 4), "unpriced": ["data returned by queries (flat rate per GB, not published)"],
         "insights": insights(w, ns_gb, lines, usage),
+        "levers": levers(w, bill) if w.docs else [],
         "rates_note": "Illustrative rates at the published caps: $0.33/GB storage, $2.00/GB writes, $1.00/PB queried.",
     }
+
+
+def levers(w, bill):
+    """Changes the customer controls, each re-priced with the same rules, biggest saving first.
+    f16 halves vector bytes for storage and queries (writes still count 4 bytes); bigger batches
+    raise the write discount to its 50% cap."""
+    from dataclasses import replace
+    options = []
+    if w.precision == "f32":
+        options.append(("store vectors as f16 (half the bytes for storage and queries; check recall first)", replace(w, precision="f16")))
+    if w.batch_kb < 3162:
+        options.append(("write in batches of about 3.2 MB (the batch discount reaches its 50% cap)", replace(w, batch_kb=3200)))
+    out = []
+    for change, alt in options:
+        new = price(alt)["bill"]
+        if bill - new >= max(1, 0.01 * bill):
+            out.append({"change": change, "new_monthly_estimate": new, "saves_per_month": round(bill - new, 2)})
+    return sorted(out, key=lambda x: -x["saves_per_month"])
 
 
 def plan_for(features):
@@ -141,13 +160,13 @@ def insights(w, ns_gb, lines, usage):
                         f"{share['queries']:.0%} of the bill; splitting by tenant or category (down to the 1.28 GB floor) cuts it."))
         else:
             tier = "96%" if ns_gb > 128 else "80%"
-            out.append((share["queries"], f"Each namespace is about {ns_gb:,.0f} GB, so query bytes above "
-                        f"{'128' if ns_gb > 128 else '32'} GB get a {tier} marginal discount. Queries are {share['queries']:.0%} of the bill."))
+            out.append((share["queries"], f"Queries are {share['queries']:.0%} of the bill. Each query is billed on the size of the "
+                        f"namespace it searches (about {ns_gb:,.0f} GB here), with a {tier} discount on everything past "
+                        f"{'128' if ns_gb > 128 else '32'} GB."))
     if share["writes"] >= 0.3:
-        tip = ("bigger batches cut it: the discount reaches 50% at about 3.2 MB per batch"
-               if w.batch_kb < 3162 else "writing only what changed would cut it")
+        tip = "" if w.batch_kb < 3162 else "; writing only what changed would cut it"  # the batch lever is priced in levers()
         out.append((share["writes"], f"Writing the full corpus {w.rewrite_per_month:g} times a month makes writes "
-                    f"{share['writes']:.0%} of the bill; {tip}."))
+                    f"{share['writes']:.0%} of the bill{tip}."))
     if share["storage"] >= 0.5:
         out.append((share["storage"], f"Storage is {share['storage']:.0%} of the bill: a large corpus that's rarely queried, "
                     "which is the case object storage is cheapest for."))

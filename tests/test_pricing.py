@@ -78,3 +78,13 @@ def test_bill_never_decreases_with_more_usage():
 def test_tenancy_insight_when_namespaces_are_under_the_floor():
     p = P.price(P.Workload(docs=40e6, dims=1536, namespaces=3000, qps=2000))
     assert "1.28 GB query floor" in p["insights"][0]
+
+
+def test_levers_are_repriced_with_the_same_rules():
+    w = P.Workload(docs=500e6, dims=768, namespaces=1, qps=300, rewrite_per_month=30)
+    p = P.price(w)
+    lv = {x["change"].split(" (")[0]: x for x in p["levers"]}
+    assert set(lv) == {"store vectors as f16", "write in batches of about 3.2 MB"}
+    f16 = P.price(P.Workload(docs=500e6, dims=768, namespaces=1, qps=300, rewrite_per_month=30, precision="f16"))
+    assert lv["store vectors as f16"]["new_monthly_estimate"] == f16["bill"]
+    assert p["levers"][0]["saves_per_month"] >= p["levers"][1]["saves_per_month"]

@@ -74,3 +74,9 @@ def test_enterprise_sized_estimate_copies_the_ae_and_names_no_self_serve_plan():
     assert f["deal_size"].startswith("enterprise") and f["cc"] == "Priya Raman" and f["from"] == "Sam Whitaker"
     d = writer.write("outbound", f, agents.outbound_template, use_claude=False)
     assert d["rejected"] == [] and "launch plan" not in d["body"].lower() and "Priya Raman" in d["body"] and d["body"].endswith("Sam")
+
+
+def test_a_figure_with_the_cents_dropped_is_not_invented():
+    f = {"amount": 99532.8}
+    assert writer.check({"body": "Queries: $99,532 and $99,533. Assumptions apply."}, f, "outbound") == []
+    assert writer.check({"body": "Queries: $99,540. Assumptions apply."}, f, "outbound")
