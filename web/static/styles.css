@@ -212,3 +212,5 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .mail-head b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .mail-head em { font-style: normal; font-weight: 400; color: var(--ink-2); margin-left: 8px; }
 .mail-body { white-space: pre-line; }
+/* the text box is as wide as the row of examples above it, never wider than the card */
+.napkin-input { width: fit-content; max-width: 100%; }

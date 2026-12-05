@@ -41,11 +41,13 @@
         <details class="what-is"><summary>What's napkin math?</summary><p class="note">A quick estimate from a few known numbers: rough, but close enough to decide. Here, what a workload would cost each month on a database that bills by usage.</p></details></div>
       <span class="fish mono" id="fish" aria-hidden="true">&gt;&lt;(((º&gt;</span>
     </div>
+    <div class="napkin-input">
     <div class="presets" id="presets"></div>
     <form id="napkin-form">
       <textarea id="napkin-text" rows="3" aria-label="Workload description">40M support tickets, 1536-dim embeddings, split across 3000 customer namespaces, 2000 queries per second, rewritten monthly</textarea>
       <div class="row"><button class="btn go" id="run-napkin">Do the napkin math</button><span class="err" id="napkin-err"></span></div>
     </form>
+    </div>
     <div id="napkin-out" hidden></div>
   </section>
 
