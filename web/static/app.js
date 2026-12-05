@@ -6,6 +6,7 @@ const num = (v) => Number(v).toLocaleString("en-US", { maximumFractionDigits: 2 
 const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "–";
 const REPO = $("#repo-link").href.replace(/\/$/, "");
 const LABEL = { docs: "documents", dims: "dimensions", namespaces: "namespaces", qps: "queries/sec", rewrite_per_month: "full rewrites/month", features: "needs", precision: "precision", attr_bytes: "attribute bytes/doc", batch_kb: "write batch KB" };
+const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const cap = (t) => String(t ?? "").charAt(0).toUpperCase() + String(t ?? "").slice(1);
 const DRIVERS = ["docs", "dims", "namespaces", "qps"];
 const FEATURE = { sso: "SSO", baa: "HIPAA BAA", audit_logs: "audit logs", ip_allowlist: "IP allowlisting", cmek: "customer-managed keys", private_networking: "private networking", byoc: "BYOC", single_tenancy: "single tenancy", sla: "uptime SLA", support_24x7: "24/7 support" };
@@ -44,43 +45,94 @@ try {
   if (who && FOR[who.toLowerCase()]) $("#eyebrow").textContent = FOR[who.toLowerCase()];
 } catch (e) {}
 
-/* ---------- the pipeline at the top: plays the real result of each run ---------- */
-let flowTimer = null;
-function playFlow(r) {
-  const flow = $("#flow");
-  if (!flow) return;
-  const stages = $$(".stage", flow);
-  const stated = DRIVERS.filter((k) => r.assumptions[k] && r.assumptions[k].source === "stated").length;
-  const bill = r.price ? r.price.bill : null;
-  const route = !r.price ? "hold: no estimate" : bill >= S.thresholds.enterprise ? "AE + deployed engineer" : bill >= S.thresholds.scale ? "deployed engineer note" : "self-serve, no touch";
-  const res = [`${stated} of 4 numbers found` + (r.suspicious_text_ignored ? ", injection ignored" : ""),
-               r.price ? `${money(bill)}/month, ${r.price.plan} plan` : "no estimate",
-               route,
-               !r.price ? "nothing sent" : bill >= S.thresholds.scale ? "draft ready to review" : "nothing sent"];
-  clearTimeout(flowTimer);
-  stages.forEach((st, i) => { st.classList.remove("on", "done"); $(`#flow-r${i}`).textContent = "…"; });
-  flow.classList.add("running");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const step = (i) => {
-    if (i > 0) { stages[i - 1].classList.remove("on"); stages[i - 1].classList.add("done"); $(`#flow-r${i - 1}`).textContent = res[i - 1]; }
-    if (i === stages.length) { flow.classList.remove("running"); return; }
-    stages[i].classList.add("on");
-    flowTimer = setTimeout(() => step(i + 1), reduce ? 0 : 450);
+/* ---------- pipelines: one per agent, in the hero and inside each section ---------- */
+const FLOWS = {
+  napkin: { tab: "The napkin", stages: [["claude", "reads", "the words"], ["code", "prices", "the bill"], ["rules", "route", "to an owner"], ["a human", "sends", "the reply"]] },
+  outbound: { tab: "Outbound", stages: [["claude", "reads", "public pages"], ["code", "checks", "every quote"], ["rules", "price and route", "who's in pain"], ["a human", "sends", "the email"]] },
+  inbound: { tab: "Inbound", stages: [["code", "reads", "week-one usage"], ["code", "projects", "day 90"], ["rules", "route", "by size"], ["a human", "sends", "the first note"]] },
+  expansion: { tab: "Expansion", stages: [["code", "reads", "spend trends"], ["code", "reads", "shared Slack"], ["rules", "pick", "signal and owner"], ["a human", "sends", "the AE note"]] },
+  evals: { tab: "Proof", stages: [["code", "loads", "10 cases"], ["agents", "run", "end to end"], ["code", "checks", "each answer"], ["CI", "repeats", "on every push"]] },
+};
+const RAN = {}; // key -> real results from the last run
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function buildFlow(el, key, res) {
+  el.dataset.key = key;
+  el.innerHTML = FLOWS[key].stages.map(([who, what, idle], i) =>
+    `<div class="stage"><span class="who">${esc(who)}</span><span class="what">${esc(what)}</span><span class="res">${esc(res ? res[i] : idle)}</span></div>` +
+    (i < 3 ? `<div class="link" aria-hidden="true"><i></i></div>` : "")).join("");
+}
+// light the stages one after another; resolves when the last one is done
+function playStages(el, res, from = 0, speed = 450) {
+  clearTimeout(el._t);
+  const stages = $$(".stage", el);
+  el.classList.add("running");
+  return new Promise((done) => {
+    const step = (i) => {
+      if (i > from) { stages[i - 1].classList.replace("on", "done"); $(".res", stages[i - 1]).textContent = res[i - 1]; }
+      if (i === stages.length) { el.classList.remove("running"); return done(); }
+      stages[i].classList.remove("done"); stages[i].classList.add("on");
+      if (i > from) $(".res", stages[i]).textContent = "…";
+      el._t = setTimeout(() => step(i + 1), REDUCE ? 0 : speed);
+    };
+    stages.forEach((st, i) => { if (i >= from) { st.classList.remove("on", "done"); } });
+    step(from);
+  });
+}
+// a section's own strip: stage one stays lit while the work runs, then the rest play out
+function sectionFlow(key) {
+  const el = $(`.flow.mini[data-key="${key}"]`);
+  buildFlow(el, key); el.hidden = false;
+  const first = $(".stage", el); first.classList.add("on"); $(".res", first).textContent = "…";
+  el.classList.add("running");
+  return {
+    say: (t) => { $(".res", first).textContent = t; },
+    finish: (res) => { RAN[key] = res; markRan(key); showHero(key, true); return playStages(el, res, 0, 380); },
   };
-  step(0);
 }
 
-/* ---------- collapsible sections ---------- */
+/* hero: cycles through the agents; shows real results for any that have run */
+const KEYS = Object.keys(FLOWS);
+const hero = { key: "napkin", auto: !REDUCE, timer: null, paused: false };
+const CYCLE = 4600;
+$("#flow-tabs").innerHTML = KEYS.map((k) => `<button type="button" role="tab" data-k="${k}" aria-selected="false"><span class="dot"></span>${esc(FLOWS[k].tab)}<span class="bar"></span></button>`).join("");
+$("#flow-tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; hero.auto = false; $("#hero-flow").classList.remove("auto"); showHero(b.dataset.k, true); });
+$("#hero-flow").addEventListener("mouseenter", () => { hero.paused = true; clearTimeout(hero.timer); });
+$("#hero-flow").addEventListener("mouseleave", () => { hero.paused = false; if (hero.auto) hero.timer = setTimeout(nextHero, 1500); });
+function markRan(key) { const b = $(`#flow-tabs [data-k="${key}"]`); if (b) b.classList.add("ran"); }
+function showHero(key, play) {
+  hero.key = key;
+  $$("#flow-tabs button").forEach((b) => { b.setAttribute("aria-selected", String(b.dataset.k === key)); const bar = $(".bar", b); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = ""; });
+  const el = $("#flow");
+  const sample = FLOWS[key].stages.map((s) => s[2]);
+  buildFlow(el, key, RAN[key] ? sample : null);
+  if (play) playStages(el, RAN[key] || sample, 0, RAN[key] ? 450 : 600);
+  clearTimeout(hero.timer);
+  if (hero.auto && !hero.paused) hero.timer = setTimeout(nextHero, CYCLE);
+}
+function nextHero() { if (!hero.auto || hero.paused) return; showHero(KEYS[(KEYS.indexOf(hero.key) + 1) % KEYS.length], true); }
+$("#hero-flow").style.setProperty("--cycle", CYCLE + "ms");
+if (hero.auto) $("#hero-flow").classList.add("auto");
+showHero("napkin", !REDUCE);
+
+function playFlow(r) {
+  const stated = DRIVERS.filter((k) => r.assumptions[k] && r.assumptions[k].source === "stated").length;
+  const bill = r.price ? r.price.bill : null;
+  const route = !r.price ? "hold: no estimate" : bill >= S.thresholds.enterprise ? "deployed engineer + AE" : bill >= S.thresholds.scale ? "deployed engineer note" : "self-serve, no touch";
+  RAN.napkin = [`${stated} of 4 numbers found` + (r.suspicious_text_ignored ? ", injection ignored" : ""),
+    r.price ? `${money(bill)}/month` : "no estimate", route,
+    !r.price ? "nothing sent" : bill >= S.thresholds.scale ? "a reply to review" : "nothing sent"];
+  markRan("napkin"); showHero("napkin", true);
+}
+
+/* ---------- collapsible sections: the toggle appears once a section has something to fold ---------- */
 $$(".card > .head").forEach((head) => {
   const card = head.parentElement;
+  card.classList.add("no-output");
   const btn = document.createElement("button");
   btn.type = "button"; btn.className = "collapse"; btn.textContent = "▾";
   btn.setAttribute("aria-expanded", "true"); btn.setAttribute("aria-label", "Collapse this section");
-  btn.addEventListener("click", () => {
-    const shut = card.classList.toggle("collapsed");
-    btn.setAttribute("aria-expanded", String(!shut));
-    btn.setAttribute("aria-label", shut ? "Expand this section" : "Collapse this section");
-  });
+  btn.addEventListener("click", () => setCollapsed(card, !card.classList.contains("collapsed")));
   const action = head.querySelector(":scope > .btn, :scope > .fish");
   const wrap = document.createElement("div");
   wrap.className = "head-actions";
@@ -88,6 +140,13 @@ $$(".card > .head").forEach((head) => {
   wrap.appendChild(btn);
   head.appendChild(wrap);
 });
+function setCollapsed(card, shut) {
+  card.classList.toggle("collapsed", shut);
+  const btn = $(".collapse", card);
+  btn.setAttribute("aria-expanded", String(!shut));
+  btn.setAttribute("aria-label", shut ? "Expand this section" : "Collapse this section");
+}
+function opened(sel) { const card = $(sel).closest(".card"); card.classList.remove("no-output"); setCollapsed(card, false); }
 
 /* ---------- 00 napkin ---------- */
 const PRESETS = [
@@ -157,17 +216,19 @@ async function runNapkin() {
         ${driversHtml(r.assumptions)}<div style="margin-top:10px;display:grid;gap:4px">${otherAssumptions(r.assumptions)}</div>
         <p class="note" style="margin-top:6px;color:var(--muted)">Read by ${r.source === "claude" ? "Claude" : "the offline parser"}. Hover a stated value to see the words it came from.</p>${rej}${errs}</div>
       ${r.price ? `<div class="grid2"><div class="panel"><h3>The math, by code</h3>${priceHtml(r.price)}</div>
-        <div class="panel"><h3>What a deployed engineer would say</h3><div class="big">${money(r.price.bill)}<span class="note"> /month</span></div>
+        <div class="panel"><h3>What a deployed engineer would flag</h3><div class="big">${money(r.price.bill)}<span class="note"> /month</span></div>
           ${r.price.insights.map((t) => `<div class="insight" style="margin-top:10px">${esc(t)}</div>`).join("")}
-          <div class="row" style="margin-top:12px"><button class="btn ghost small" id="napkin-draft">Draft the email</button><span class="ok">✓ Every number computed by code</span></div>
+          <div class="row" style="margin-top:12px"><button class="btn ghost small" id="napkin-draft">Draft the reply to the prospect</button><span class="ok">✓ Every number computed by code</span></div>
           <div id="napkin-draft-out"></div></div></div>`
         : `<div class="refusal"><b>No estimate.</b> ${esc(r.refusal)}</div>`}</div>`;
     out.hidden = false;
+    opened("#napkin-out");
     playFlow(r);
     const fish = $("#fish"); fish.classList.add("puffed"); fish.innerHTML = "&gt;&lt;(((((º&gt;"; setTimeout(() => { fish.classList.remove("puffed"); fish.innerHTML = "&gt;&lt;(((º&gt;"; }, 900);
     const d = $("#napkin-draft");
     if (d) d.addEventListener("click", async () => {
       d.disabled = true;
+      $("#napkin-draft-out").innerHTML = `<p class="note">Writing and checking…</p>`;
       try { $("#napkin-draft-out").innerHTML = draftHtml(await api("/api/draft", { kind: "napkin", text })); }
       catch (e) { $("#napkin-draft-out").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
       d.disabled = false;
@@ -181,26 +242,46 @@ async function runNapkin() {
 function draftHtml(r) {
   const rej = (r.rejected || []).map((p) => `<div class="rejected">The checker sent a draft back: ${esc(p.join("; "))}</div>`).join("");
   const errs = (r.errors || []).map((x) => `<p class="note">Claude was unavailable (${esc(x)}), so the template wrote it.</p>`).join("");
-  return `<div style="margin-top:8px"><div class="draft">${r.subject ? `<span class="subj">subject: ${esc(r.subject)}</span>` : ""}${esc(r.body)}</div>
+  const f = r.facts || {};
+  const who = f.from ? `<p class="note to">To the prospect · from ${esc(f.from)}, ${esc(f.from_role)}${f.cc ? ` · copied: ${esc(f.cc)}, ${esc(f.cc_role)}` : ""}</p>` : "";
+  return `<div style="margin-top:8px">${who}<div class="draft">${r.subject ? `<span class="subj">subject: ${esc(r.subject)}</span>` : ""}${esc(r.body)}</div>
     <div class="meta"><span class="ok">✓ Checked by code</span><span>${r.source === "claude" ? "Written by Claude" : "Written by the template, from the same facts"}</span></div>${rej}${errs}
-    <details style="margin-top:6px"><summary>What the checker verified</summary><p class="note" style="margin-top:6px">Every number is in the facts. No vendor the facts don't name. No personal email address. No promises. It says the math rests on assumptions.</p></details></div>`;
+    <details style="margin-top:6px"><summary>What the checker verified</summary><p class="note" style="margin-top:6px">Every number is in the facts. No vendor the facts don't name. No personal email address. No promises, no dashes, no placeholders. It says the math rests on assumptions.</p></details></div>`;
 }
 
 /* ---------- 01 outbound ---------- */
 async function runResearch() {
   const b = $("#run-research"); b.disabled = true; b.textContent = "Researching…";
-  try {
-    const r = await api("/api/research", {});
-    research = r.results;
-    renderResearch(r);
-    prog.researched = true;
-  } catch (e) { $("#out1").innerHTML = `<p class="err">${esc(e.message)}</p>`; $("#out1").hidden = false; }
+  opened("#out1");
+  const flow = sectionFlow("outbound");
+  research = S.prospects.map((p) => ({ ...p, pending: true }));
+  let done = 0, live = false;
+  flow.say(`0 of ${research.length} prospects read`);
+  renderResearch();
+  await Promise.all(S.prospects.map(async (p, i) => {
+    try { const r = await api("/api/research", { id: p.id }); research[i] = r.result; live = live || r.live; }
+    catch (e) { research[i] = { ...p, failed: e.message }; }
+    done += 1; flow.say(`${done} of ${research.length} prospects read`);
+    renderResearch(live);
+  }));
+  const ok = research.filter((p) => !p.failed);
+  const quotes = ok.reduce((n, p) => n + Object.values(p.assumptions).filter((v) => v.source === "stated").length, 0);
+  const dropped = ok.reduce((n, p) => n + (p.rejected || []).flat().length, 0);
+  const n = (d) => ok.filter((p) => p.route.decision === d).length;
+  await flow.finish([`${ok.length} prospects, ${ok.reduce((t, p) => t + p.sources.length, 0)} sources`,
+    pl(quotes, "quote", "quotes") + " verified" + (dropped ? `, ${dropped} dropped` : ""),
+    `${n("pursue")} pursue, ${pl(n("technical note"), "note", "notes")}, ${n("hold")} held`,
+    pl(n("pursue") + n("technical note"), "email", "emails") + " to review"]);
+  prog.researched = ok.length > 0;
   b.disabled = false; b.textContent = "Run it again";
   update();
 }
 
-function renderResearch(r) {
+function renderResearch(live) {
+  const keep = new Set($$("#out1 details[open]").map((d) => d.dataset.k));
   const rows = research.map((p, i) => {
+    if (p.pending || p.failed) return `<tr><td><b>${esc(p.name)}</b><span class="s">${esc(p.what)} · ${esc(p.region)}</span></td>
+      <td colspan="4">${p.failed ? `<span class="err">${esc(p.failed)}</span>` : `<span class="note">Reading ${p.sources} public sources…</span>`}</td></tr>`;
     const a = p.assumptions;
     const order = Object.keys(LABEL);
     const ev = Object.entries(a).filter(([, v]) => v.source === "stated").sort((x, y) => order.indexOf(x[0]) - order.indexOf(y[0])).map(([k, v]) => `<div class="ev"><span><span class="k">${esc(cap(LABEL[k] || k))}</span> · ${esc(fmtVal(k, v.value))}</span><span>“${esc(v.quote)}” <span class="mono" style="color:var(--muted);font-size:13px">${esc(v.source_id || "")}</span></span></div>`).join("") || `<p class="note">Nothing in the sources states the numbers that set the bill.</p>`;
@@ -210,20 +291,21 @@ function renderResearch(r) {
       <td class="num">${p.price ? money(p.price.bill) : "No estimate"}${p.price ? `<span class="s">${esc(cap(p.price.plan))} plan</span>` : ""}</td>
       <td><span class="chip ${DECISION[p.route.decision]}">${esc(cap(p.route.decision))}</span>${p.route.suspicious_text_ignored ? `<span class="s" style="color:var(--bad)">The page addresses AI agents. Ignored.</span>` : ""}</td>
       <td class="hide-narrow">${p.route.owners.length ? esc(p.route.owners.join(" + ")) : "–"}${p.route.due ? `<span class="s">due ${when(p.route.due)}</span>` : ""}</td></tr>
-      <tr><td colspan="5" style="border-top:0;padding-top:0"><details><summary>Evidence, working and route</summary>
+      <tr><td colspan="5" style="border-top:0;padding-top:0"><details data-k="ev-${esc(p.id)}"><summary>Evidence, working and route</summary>
         <div class="grid2" style="margin-top:10px"><div class="panel"><h3>What the sources say</h3>${ev}
-          <details style="margin-top:10px"><summary>How the ${p.source === "claude" ? "agent" : "offline parser"} got there</summary><p class="trace" style="margin-top:6px">${calls}</p></details>${(p.errors || []).map((x) => `<p class="note">Claude was unavailable (${esc(x)}).</p>`).join("")}</div>
+          <details data-k="tr-${esc(p.id)}" style="margin-top:10px"><summary>How the ${p.source === "claude" ? "agent" : "offline parser"} got there</summary><p class="trace" style="margin-top:6px">${calls}</p></details>${(p.errors || []).map((x) => `<p class="note">Claude was unavailable (${esc(x)}).</p>`).join("")}</div>
         <div class="panel"><h3>Route</h3><p class="note">${esc(p.route.why)}</p>
           ${p.price ? `<div style="margin-top:8px">${priceHtml(p.price)}</div><div class="insight" style="margin-top:8px">${esc(p.price.insights[0])}</div>
           <div class="row" style="margin-top:12px"><button class="btn ghost small draft-btn" data-id="${esc(p.id)}" data-i="${i}">Draft the email</button></div><div id="draft-${i}"></div>` : ""}</div></div></details></td></tr>`;
   }).join("");
-  const n = (d) => research.filter((p) => p.route.decision === d).length;
+  const n = (d) => research.filter((p) => p.route && p.route.decision === d).length;
   $("#out1").innerHTML = `<div class="out">
     <div class="chips"><span class="chip good">Pursue: ${n("pursue")}</span><span class="chip warn">Technical note: ${n("technical note")}</span><span class="chip">Nurture: ${n("nurture")}</span><span class="chip bad">Hold, not enough evidence: ${n("hold")}</span></div>
-    <p class="note">${r.live ? "Researched by the Claude agent with tools." : "Researched offline: the parser read the same sources."}</p>
+    <p class="note">${live ? "Researched by the Claude agent with tools, one prospect at a time." : "Researched offline: the parser read the same sources."}</p>
     <div class="tbl"><table><thead><tr><th>Prospect</th><th>Confidence</th><th>Estimate</th><th>Decision</th><th class="hide-narrow">Owner and due</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Code decides the route from the estimate and the evidence; the agent only reads and proposes. Every quote is checked against its source before it counts.</p></div>`;
   $("#out1").hidden = false;
+  $$("#out1 details").forEach((d) => { if (keep.has(d.dataset.k)) d.open = true; });
   $$(".draft-btn").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
     const el = $(`#draft-${b.dataset.i}`);
@@ -323,8 +405,13 @@ function renderComp() {
 /* ---------- 04 evals ---------- */
 async function runEvals() {
   const b = $("#run-evals"); b.disabled = true; b.textContent = "Running…";
+  opened("#out4");
+  const flow = sectionFlow("evals");
+  flow.say("10 cases");
   try {
     const r = await api("/api/evals", {});
+    const passN = r.results.filter((x) => x.passed).length;
+    flow.finish([`${r.results.length} cases`, r.live ? "against Claude" : "offline path", "refusals, injection, citations, routing", `${passN}/${r.results.length} pass`]);
     const pass = r.results.filter((x) => x.passed).length;
     $("#out4").innerHTML = `<div class="out"><div class="row"><span class="big">${pass}/${r.results.length}</span><span class="note">evals pass, ${r.live ? "against Claude" : "offline (parser and templates; no API key on this server)"}${r.cached ? ", from a run in the last 10 minutes" : ""}.</span></div>
       <div class="tbl"><table><thead><tr><th>Case</th><th class="hide-narrow">Path</th><th>Result</th></tr></thead><tbody>${r.results.map((x) => `<tr><td><span class="s mono">${x.id} · ${x.kind}</span>${esc(x.title)}</td><td class="hide-narrow mono">${esc(x.source)}</td><td>${x.passed ? `<span class="chip good">Pass</span>` : `<span class="chip bad">Fail</span><span class="s">${esc(x.fails.join("; "))}</span>`}</td></tr>`).join("")}</tbody></table></div>
@@ -373,8 +460,18 @@ addEventListener("scroll", () => { const [t, el] = nextTarget(); pill(t, el); },
 addEventListener("resize", () => { const [t, el] = nextTarget(); pill(t, el); });
 
 $("#run-research").addEventListener("click", runResearch);
-$("#run-inbound").addEventListener("click", () => { prog.inbound = true; renderInbound(); $("#run-inbound").textContent = "Read them again"; update(); $("#out2").scrollIntoView({ behavior: "smooth", block: "start" }); });
-$("#run-expansion").addEventListener("click", () => { prog.expansion = true; renderExpansion(); $("#run-expansion").textContent = "Check them again"; update(); $("#out3").scrollIntoView({ behavior: "smooth", block: "start" }); });
+$("#run-inbound").addEventListener("click", () => {
+  prog.inbound = true; opened("#out2"); renderInbound(); $("#run-inbound").textContent = "Read them again"; update();
+  const ib = S.inbound, t = (x) => ib.filter((s) => s.route.tier === x).length;
+  const top = ib.reduce((a, s) => (s.projected_bill_day90 > a.projected_bill_day90 ? s : a));
+  sectionFlow("inbound").finish([`${ib.length} sign-ups`, `top: ${money(top.projected_bill_day90)}/month`, pl(t("rocket"), "rocket", "rockets") + `, ${t("growing")} growing`, pl(t("rocket") + t("growing"), "note", "notes") + " to review"]);
+});
+$("#run-expansion").addEventListener("click", () => {
+  prog.expansion = true; opened("#out3"); renderExpansion(); $("#run-expansion").textContent = "Check them again"; update();
+  const ex = S.expansion, sig = ex.flatMap((a) => a.signals);
+  sectionFlow("expansion").finish([`${ex.length} accounts, 8 weeks each`, pl(ex.reduce((n, a) => n + a.asks.length, 0), "ask", "asks") + " quoted",
+    `${sig.filter((x) => x.to === "AE").length} to an AE, ${sig.filter((x) => x.to === "DE").length} to a DE`, pl(ex.filter((a) => a.signals.length).length, "note", "notes") + " to review"]);
+});
 $("#run-evals").addEventListener("click", runEvals);
 
 (async function init() {

@@ -174,14 +174,26 @@ def research_all(use_claude=None, client=None):
 
 
 def outbound_facts(r):
+    """What the writer may use. The sender is the region's deployed engineer; the AE is copied when the
+    estimate is enterprise-sized, because a bill that size is a contract conversation, not a plan choice."""
     a = r["assumptions"]
     stated = {k: v["value"] for k, v in a.items() if v["source"] == "stated"}
     assumed = {k: v["value"] for k, v in a.items() if v["source"] != "stated" and k != "features"}
+    bill = r["price"]["bill"]
+    region = r.get("region") or "NA"
+    big = bill >= backbone.ENTERPRISE_SIZED
+    size = ("enterprise-sized: at this spend the account executive scopes a committed-use contract; "
+            "don't present it as a self-serve plan price" if big else
+            "scale-sized: self-serve works, a deployed engineer can help tune it" if bill >= backbone.SCALE_SIZED else
+            "self-serve sized")
     return {"prospect": r["name"], "what_they_build": r["what"], "stated_by_them": stated, "our_assumptions": assumed,
-            "monthly_estimate": r["price"]["bill"], "plan": r["price"]["plan"], "usage_before_minimum": r["price"]["usage"], "enterprise_premium": r["price"]["premium"],
+            "monthly_estimate": bill, "deal_size": size, "plan_their_features_need": r["price"]["plan"],
+            "usage_before_minimum": r["price"]["usage"], "enterprise_premium": r["price"]["premium"],
             "plan_minimum": r["price"]["minimum"],
             "lines": [{"label": x["label"], "amount": x["amount"], "working": x["working"]} for x in r["price"]["lines"]],
-            "insight": r["price"]["insights"][0], "rates": r["price"]["rates_note"]}
+            "insight": r["price"]["insights"][0], "rates": r["price"]["rates_note"],
+            "from": backbone.de_for(region)["name"], "from_role": "deployed engineer",
+            "cc": backbone.ae_for(region)["name"] if big else None, "cc_role": "account executive" if big else None}
 
 
 def short(n):
@@ -201,18 +213,23 @@ def outbound_template(f):
     if "dims" in s:
         bits.append(f"{s['dims']}-dim vectors")
     if "namespaces" in s:
-        bits.append(f"{s['namespaces']:,} namespaces")
+        bits.append("a single namespace" if s["namespaces"] == 1 else f"{s['namespaces']:,} namespaces")
     if "qps" in s:
         bits.append(f"{s['qps']:,g} queries per second")
     opener = ("Hi, napkin math on the workload you described: " if f["prospect"] == "your team"
               else f"Hi, I read how {f['prospect']} handles search: ")
+    big = f["deal_size"].startswith("enterprise")
     at_min = f["monthly_estimate"] > f["usage_before_minimum"] + f.get("enterprise_premium", 0) + 0.01
-    price_line = (f"Usage alone comes to about ${f['usage_before_minimum']:,.0f}/month, so the bill is the {f['plan']} plan "
+    plan = f["plan_their_features_need"]
+    price_line = (f"Usage alone comes to about ${f['usage_before_minimum']:,.0f}/month, so the bill is the {plan} plan "
                   f"minimum of ${f['plan_minimum']:,}/month." if at_min else
-                  f"Napkin math says that runs about ${f['monthly_estimate']:,.0f}/month on turbopuffer ({f['plan']} plan).")
+                  f"Napkin math says that runs about ${f['monthly_estimate']:,.0f}/month at list rates." if big else
+                  f"Napkin math says that runs about ${f['monthly_estimate']:,.0f}/month on turbopuffer ({plan} plan).")
+    cc = (f"\n\nI've copied {f['cc']}, our {f['cc_role']}: at this size a committed-use contract is the "
+          "conversation to have, not a self-serve plan.") if f.get("cc") else ""
     body = (opener + ", ".join(bits) + ".\n\n" + price_line + f" {f['insight']}\n\n"
             "It rests on assumptions where the details weren't stated (attribute size, batch size), and the rates are illustrative. "
-            "What's the bill today? If it's well above that, it's worth a short call.")
+            "What's the bill today? If it's well above that, it's worth a short call." + cc + f"\n\n{f['from'].split()[0]}")
     return {"subject": f"napkin math for {f['prospect']}'s search", "body": body}
 
 

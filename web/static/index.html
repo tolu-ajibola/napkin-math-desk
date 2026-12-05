@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Napkin Math Desk</title>
-<meta name="description" content="Every prospect gets the napkin math: AI GTM agents for a usage-priced search database. Claude reads and writes; code prices, decides and checks.">
+<meta name="description" content="Every account gets the napkin math: AI GTM agents for a usage-priced search database. Claude reads and writes; code prices, decides and checks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -27,16 +27,11 @@
 <main class="wrap">
   <section class="hero">
     <p class="eyebrow" id="eyebrow">A case study · AI go-to-market agents for usage-priced infrastructure</p>
-    <h1 class="mono">every prospect gets the napkin math.</h1>
-    <p class="sub">AI agents for a usage-priced search database: outbound research, inbound triage and expansion signals. Claude reads and writes. Code prices, decides and checks every number.</p>
-<div class="flow" id="flow" aria-label="How a workload moves through the system">
-      <div class="stage" data-i="0"><span class="who">claude</span><span class="what">reads</span><span class="res" id="flow-r0">the words</span></div>
-      <div class="link" aria-hidden="true"><i></i></div>
-      <div class="stage" data-i="1"><span class="who">code</span><span class="what">prices</span><span class="res" id="flow-r1">the bill</span></div>
-      <div class="link" aria-hidden="true"><i></i></div>
-      <div class="stage" data-i="2"><span class="who">rules</span><span class="what">route</span><span class="res" id="flow-r2">to an owner</span></div>
-      <div class="link" aria-hidden="true"><i></i></div>
-      <div class="stage" data-i="3"><span class="who">a human</span><span class="what">sends</span><span class="res" id="flow-r3">the email</span></div>
+    <h1 class="mono">every account gets the napkin math.</h1>
+    <p class="sub">Prospects before the first call, sign-ups in their first week, customers before they outgrow their plan. Claude reads and writes. Code prices, decides and checks every number.</p>
+    <div class="flow-wrap" id="hero-flow">
+      <div class="flow-tabs" role="tablist" aria-label="The agents" id="flow-tabs"></div>
+      <div class="flow" id="flow" aria-live="polite"></div>
     </div>
   </section>
 
@@ -58,24 +53,28 @@
       <div class="head"><div><h2 class="mono">01 / outbound: who's in pain</h2>
         <p class="lede">A research agent reads each prospect's public pages, calls the pricing tool, and cites every number it finds.</p></div>
         <button class="btn go" id="run-research">Run the research agent</button></div>
+      <div class="flow mini" data-key="outbound" hidden></div>
       <div id="out1" hidden></div></div></li>
 
     <li class="step" id="st2"><div class="card">
       <div class="head"><div><h2 class="mono">02 / inbound: is this the next big one?</h2>
         <p class="lede">New sign-ups on the $16 plan, read by their first week of usage, not by a form.</p></div>
         <button class="btn go" id="run-inbound">Read the sign-ups</button></div>
+      <div class="flow mini" data-key="inbound" hidden></div>
       <div id="out2" hidden></div></div></li>
 
     <li class="step" id="st3"><div class="card">
       <div class="head"><div><h2 class="mono">03 / expansion: who's outgrowing their plan</h2>
         <p class="lede">Spend trends and shared Slack channels, turned into a note for the right owner. Then the deal desk and comp.</p></div>
         <button class="btn go" id="run-expansion">Check the accounts</button></div>
+      <div class="flow mini" data-key="expansion" hidden></div>
       <div id="out3" hidden></div></div></li>
 
     <li class="step" id="st4"><div class="card">
       <div class="head"><div><h2 class="mono">04 / proof</h2>
         <p class="lede">Ten end-to-end evals: refusals, prompt injection, citations, routing. The same checks run in CI.</p></div>
         <button class="btn go" id="run-evals">Run the 10 evals</button></div>
+      <div class="flow mini" data-key="evals" hidden></div>
       <div id="out4" hidden></div></div></li>
   </ol>
 
@@ -83,7 +82,7 @@
     <h2 class="mono">what this is, in the repo</h2>
     <div class="facts">
       <div><b>9</b><span>published pricing rules, each quoted in the code</span></div>
-      <div><b id="f-tests">57</b><span>tests, run in CI on every push</span></div>
+      <div><b id="f-tests">60</b><span>tests, run in CI on every push</span></div>
       <div><b>10</b><span>end-to-end evals, offline and against Claude</span></div>
       <div><b>3</b><span>agents writing into one set of routing rules</span></div>
     </div>

@@ -1,6 +1,6 @@
 # napkin math desk
 
-**Every prospect gets the napkin math.** AI go-to-market agents for a usage-priced search database: outbound research, inbound triage and expansion signals, on one set of routing rules. Claude reads and writes. Code prices, decides and checks every number.
+**Every account gets the napkin math.** Prospects before the first call, sign-ups in their first week, customers before they outgrow their plan: AI go-to-market agents for a usage-priced search database, on one set of routing rules. Claude reads and writes. Code prices, decides and checks every number.
 
 A case study in go-to-market engineering for usage-priced infrastructure, using turbopuffer's public pricing as the worked example. Not affiliated with turbopuffer. Every company, person and number in the data is invented; the pricing rules follow turbopuffer's public pricing page, at illustrative rates ([docs/pricing-rules.md](docs/pricing-rules.md)).
 
@@ -15,7 +15,7 @@ A case study in go-to-market engineering for usage-priced infrastructure, using 
 
 ## Why this shape
 
-A search database built on object storage wins on math: what search costs today versus on object storage. So the go-to-market system should do that math for every prospect and show its working, the way a deployed engineer would. The model never does the arithmetic. It turns words into assumptions, each one quoted or labelled as a guess; code prices them with the published rules; routing rules decide who acts and by when; a person sends.
+A search database built on object storage wins on math: what search costs today versus on object storage. So the go-to-market system should do that math for every account and show its working, the way a deployed engineer would. The model never does the arithmetic. It turns words into assumptions, each one quoted or labelled as a guess; code prices them with the published rules; routing rules decide who acts and by when; a person sends.
 
 ## What's in it
 
@@ -34,7 +34,7 @@ The rules live in [docs/playbook.md](docs/playbook.md).
 ```bash
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-pytest                     # 57 tests
+pytest                     # 60 tests
 python -m evals.run        # 10 end-to-end evals, offline (--live for Claude)
 python -m web.server       # http://localhost:8080
 ```
@@ -43,7 +43,7 @@ Set `ANTHROPIC_API_KEY` for Claude to do the reading, researching and writing. W
 
 ## Proof
 
-- **57 tests**, including one per pricing rule, a check against the public calculator (1M queries on a small namespace: $1.28 queried, versus the page's $1.31 including data returned), the evidence and draft checkers, routing, SLAs, the deal desk and comp.
+- **60 tests**, including one per pricing rule, a check against the public calculator (1M queries on a small namespace: $1.28 queried, versus the page's $1.31 including data returned), the evidence and draft checkers, routing, SLAs, the deal desk and comp.
 - **10 evals** ([evals/cases.toml](evals/cases.toml)): confident estimates, refusals, prompt injection in the workload text and in a prospect's web page, citations, enterprise plan detection, inbound tiering, expansion signals.
 - CI runs both on every push.
 

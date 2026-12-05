@@ -184,3 +184,20 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .card.collapsed .collapse { transform: rotate(-90deg); }
 .card.collapsed > :not(.head) { display: none !important; }
 .head-actions { display: flex; gap: 8px; align-items: center; }
+
+/* the hero: one pipeline per agent, cycling; real results once a section has run */
+.flow-wrap { max-width: 820px; }
+.flow-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.flow-tabs button { position: relative; overflow: hidden; font: 600 13.5px/1 var(--sans); color: var(--ink-2); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.flow-tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--ink-2); }
+.flow-tabs button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--line); margin-right: 6px; vertical-align: 1px; }
+.flow-tabs button.ran .dot { background: var(--good); }
+.flow-tabs button[aria-selected="true"] .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); width: 0; }
+.flow-wrap.auto .flow-tabs button[aria-selected="true"] .bar { animation: fill var(--cycle, 4.6s) linear forwards; }
+@keyframes fill { to { width: 100%; } }
+.flow { transition: opacity .25s; }
+.flow.swap { opacity: 0; }
+.flow.mini { margin: 14px 0 4px; max-width: none; }
+.flow.mini .stage { padding: 8px 10px; }
+.flow.mini .stage .what { font-size: 14px; }
+.card.no-output .collapse { display: none; }

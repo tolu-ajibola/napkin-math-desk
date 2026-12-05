@@ -18,3 +18,10 @@ def test_api():
     k = c.post("/api/desk", json={"account": "halden", "commit": 9000}).get_json()
     assert "stranded" in k
     assert c.get("/robots.txt").data.startswith(b"User-agent")
+
+
+def test_research_one_prospect_at_a_time():
+    c = app.test_client()
+    r = c.post("/api/research", json={"id": "lexalith"}).get_json()
+    assert r["result"]["id"] == "lexalith" and r["result"]["price"]
+    assert c.post("/api/research", json={"id": "nobody"}).status_code == 404

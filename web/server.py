@@ -16,7 +16,7 @@ from napkin import agents, backbone, extract, writer
 STATIC = Path(__file__).parent / "static"
 app = Flask(__name__, static_folder=None)
 
-LIMITS = {"napkin": (20, 60), "write": (20, 60), "research": (4, 600), "evals": (3, 600)}
+LIMITS = {"napkin": (20, 60), "write": (20, 60), "research": (4, 600), "research_one": (28, 600), "evals": (3, 600)}
 _hits = defaultdict(deque)
 _lock = threading.Lock()
 _cache = {}
@@ -89,15 +89,34 @@ def api_napkin():
     return jsonify(r)
 
 
+def _research_one(pid):
+    return cached(("research", pid, extract.enabled()), 3600, lambda: agents.research(pid))
+
+
 def _research():
-    live = extract.enabled()
-    return cached(("research", live), 3600, lambda: agents.research_all())
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        got = list(ex.map(_research_one, agents.PROSPECTS))
+    return [r for r, _ in got], all(c for _, c in got)
+
+
+def _is_cached(pid):
+    hit = _cache.get(("research", pid, extract.enabled()))
+    return bool(hit and time.time() - hit[0] < 3600)
 
 
 @app.post("/api/research")
 def api_research():
-    hit = _cache.get(("research", extract.enabled()))
-    if not (hit and time.time() - hit[0] < 3600) and limited("research"):
+    """With an id: one prospect, so the page can show each as it lands. Without: all seven."""
+    pid = (request.get_json(silent=True) or {}).get("id")
+    if pid is not None:
+        if pid not in agents.PROSPECTS:
+            abort(404)
+        if not _is_cached(pid) and limited("research_one"):
+            return jsonify({"error": "The research agent was run from here recently. Try again in a few minutes."}), 429
+        row, was_cached = _research_one(pid)
+        return jsonify({"result": row, "cached": was_cached, "live": extract.enabled()})
+    if not all(_is_cached(p) for p in agents.PROSPECTS) and limited("research"):
         return jsonify({"error": "The research agent was run from here recently. Try again in a few minutes."}), 429
     rows, was_cached = _research()
     return jsonify({"results": rows, "cached": was_cached, "live": extract.enabled()})
@@ -110,8 +129,7 @@ def api_draft():
     body = request.get_json(silent=True) or {}
     kind, rid = body.get("kind"), body.get("id")
     if kind == "outbound":
-        rows, _ = _research()
-        r = next((x for x in rows if x["id"] == rid), None)
+        r = _research_one(rid)[0] if rid in agents.PROSPECTS else None
         if not r or not r["price"]:
             abort(404)
         facts, tpl = agents.outbound_facts(r), agents.outbound_template
@@ -119,8 +137,8 @@ def api_draft():
         r = agents.napkin(((body.get("text") or "").strip())[:1500])
         if not r["price"]:
             return jsonify({"error": r.get("refusal", "Not enough to estimate.")}), 400
-        r.update(name="your team", what="", region="NA")
-        facts = agents.outbound_facts({"name": "your team", "what": "your product", "assumptions": r["assumptions"], "price": r["price"]})
+        facts = agents.outbound_facts({"name": "your team", "what": "your product", "region": "NA",
+                                       "assumptions": r["assumptions"], "price": r["price"]})
         kind, tpl = "outbound", agents.outbound_template
     elif kind == "inbound" and rid in agents.SIGNUPS:
         facts, tpl = agents.inbound_facts(agents.inbound(rid)), agents.inbound_template

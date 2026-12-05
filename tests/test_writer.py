@@ -61,3 +61,16 @@ def test_enterprise_premium_is_not_mistaken_for_the_plan_minimum():
     # Lexalith: usage + 35% premium is above the $4,096 minimum, so the email must not say "the bill is the minimum"
     d = writer.write("outbound", facts(), agents.outbound_template, use_claude=False)
     assert "plan minimum" not in d["body"] and "$6,358" in d["body"]
+
+
+def test_dashes_and_placeholders_are_sent_back():
+    p = " ".join(writer.check({"body": "Queries dominate—though batching helps. Assumptions apply. — [Name]"}, facts(), "outbound"))
+    assert "dash" in p and "placeholder" in p
+
+
+def test_enterprise_sized_estimate_copies_the_ae_and_names_no_self_serve_plan():
+    r = agents.napkin("500M product vectors, 768-dim, in a single namespace, 300 queries per second, refreshed daily", use_claude=False)
+    f = agents.outbound_facts({"name": "your team", "what": "your product", "region": "NA", "assumptions": r["assumptions"], "price": r["price"]})
+    assert f["deal_size"].startswith("enterprise") and f["cc"] == "Priya Raman" and f["from"] == "Sam Whitaker"
+    d = writer.write("outbound", f, agents.outbound_template, use_claude=False)
+    assert d["rejected"] == [] and "launch plan" not in d["body"].lower() and "Priya Raman" in d["body"] and d["body"].endswith("Sam")
